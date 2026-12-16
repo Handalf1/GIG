@@ -1321,6 +1321,42 @@
         this.tone(175, 'sine', 0.16, 0.11);
         setTimeout(() => this.tone(290, 'triangle', 0.16, 0.11), 105);
         setTimeout(() => this.tone(140, 'sawtooth', 0.3, 0.11), 215);
+      },
+      charVoice(charKey, ragePct = 10) {
+        if (!soundEnabled) return;
+        const r = Math.max(0, Math.min(100, Number(ragePct) || 0)) / 100;
+        const gainBoost = 1 + r * 1.35;
+        const pitchShift = 1 + r * 0.22;
+
+        // Distinct stereotypical cartoon gibberish/babble syllables per character
+        if (charKey === 'cartman') {
+          // Higher-pitched nasal/whiny/bossy syllables
+          const seq = [
+            { f: 430, d: 0.08, t: 'sawtooth', g: 0.065, at: 0 },
+            { f: 520, d: 0.09, t: 'square', g: 0.055, at: 85 },
+            { f: 390, d: 0.11, t: 'sawtooth', g: 0.07, at: 180 },
+            { f: 485, d: 0.12, t: 'square', g: 0.06, at: 300 }
+          ];
+          seq.forEach(s => setTimeout(() => this.tone(s.f * pitchShift, s.t, s.d, Math.min(0.22, s.g * gainBoost)), s.at));
+        } else if (charKey === 'rabbi') {
+          // Expressive sing-song / dramatic cadences
+          const seq = [
+            { f: 255, d: 0.09, t: 'triangle', g: 0.075, at: 0 },
+            { f: 330, d: 0.11, t: 'sawtooth', g: 0.065, at: 95 },
+            { f: 295, d: 0.09, t: 'triangle', g: 0.07, at: 215 },
+            { f: 392, d: 0.14, t: 'sawtooth', g: 0.075, at: 315 }
+          ];
+          seq.forEach(s => setTimeout(() => this.tone(s.f * pitchShift, s.t, s.d, Math.min(0.22, s.g * gainBoost)), s.at));
+        } else {
+          // Randy Marsh: mid-low booming / over-enthusiastic dad syllables
+          const seq = [
+            { f: 175, d: 0.10, t: 'sawtooth', g: 0.08, at: 0 },
+            { f: 220, d: 0.11, t: 'triangle', g: 0.075, at: 105 },
+            { f: 160, d: 0.12, t: 'sawtooth', g: 0.085, at: 220 },
+            { f: 245, d: 0.13, t: 'square', g: 0.06, at: 345 }
+          ];
+          seq.forEach(s => setTimeout(() => this.tone(s.f * pitchShift, s.t, s.d, Math.min(0.23, s.g * gainBoost)), s.at));
+        }
       }
     };
 
@@ -1462,12 +1498,18 @@
         setTimeout(() => { stateObj.userInteracting = false; }, 1200);
       }
 
-      domEl.addEventListener('mousedown', e => onDown(e.clientX, e.clientY));
+      domEl.addEventListener('mousedown', e => {
+        onDown(e.clientX, e.clientY);
+        if (typeof stateObj.onPress === 'function') stateObj.onPress();
+      });
       window.addEventListener('mousemove', e => onMove(e.clientX, e.clientY));
       window.addEventListener('mouseup', onUp);
 
       domEl.addEventListener('touchstart', e => {
-        if (e.touches.length === 1) onDown(e.touches[0].clientX, e.touches[0].clientY);
+        if (e.touches.length === 1) {
+          onDown(e.touches[0].clientX, e.touches[0].clientY);
+          if (typeof stateObj.onPress === 'function') stateObj.onPress();
+        }
       }, { passive: true });
       window.addEventListener('touchmove', e => {
         if (dragging && e.touches.length === 1) onMove(e.touches[0].clientX, e.touches[0].clientY);
@@ -1548,6 +1590,7 @@
         if (quitEl) quitEl.classList.toggle('active', cartmanActive);
       });
 
+      AudioFX.charVoice(cartmanActive ? 'cartman' : 'randy', dealerRage);
       Object.values(activeDealers3D).forEach(d => {
         if (d) {
           d.rebuildCharacter(cartmanActive ? 'cartman' : 'randy');
@@ -1613,7 +1656,16 @@
       // Rotatable 360° turntable group
       const turntableGroup = new THREE.Group();
       scene.add(turntableGroup);
-      const rotState = { rotY: 0, rotX: 0, userInteracting: false };
+      const rotState = {
+        rotY: 0,
+        rotX: 0,
+        userInteracting: false,
+        onPress() {
+          const activeChar = cartmanActive ? 'cartman' : 'randy';
+          AudioFX.charVoice(activeChar, dealerRage);
+          talkUntil = Math.max(talkUntil, Date.now() + 950);
+        }
+      };
       attachVitrineDrag(container, turntableGroup, rotState);
 
       // Hoppity-Hop giant scrotum prop (replaces exercise ball)
@@ -1815,7 +1867,15 @@
 
       const turntableGroup = new THREE.Group();
       scene.add(turntableGroup);
-      const rotState = { rotY: 0, rotX: 0, userInteracting: false };
+      const rotState = {
+        rotY: 0,
+        rotX: 0,
+        userInteracting: false,
+        onPress() {
+          const curRabbiRage = (typeof rabbiRage !== 'undefined') ? rabbiRage : 15;
+          AudioFX.charVoice('rabbi', curRabbiRage);
+        }
+      };
       attachVitrineDrag(container, turntableGroup, rotState);
 
       const rabbiGroup = new THREE.Group();
@@ -2639,6 +2699,7 @@
       document.getElementById('spinRouletteBtn').disabled = true;
       if (rabbi3D) rabbi3D.triggerThrow(1600);
       document.getElementById('rabbiQuote').textContent = '„Hinei ma tov! Die Kugel fliegt in den Kessel – mal sehen, wer zahlt!“';
+      AudioFX.charVoice('rabbi', (typeof rabbiRage !== 'undefined') ? rabbiRage : 15);
 
       const winIdx = Math.floor(Math.random() * WHEEL_ORDER.length);
       const winNum = WHEEL_ORDER[winIdx];
@@ -3203,6 +3264,7 @@
         AudioFX.hopQuit();
         document.getElementById('rabbiQuote').textContent =
           "„WIE KÖNNT IHR SCHON WIEDER GEWINNEN?! Ich packe mein großes Buch und meinen Geldsack ein und bin raus hier!“";
+        AudioFX.charVoice('rabbi', 100);
         if (rabbi3D && rabbi3D.triggerPack) rabbi3D.triggerPack(5000);
         setTimeout(() => {
           if (notice) notice.classList.remove('active');
