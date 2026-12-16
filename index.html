@@ -1031,9 +1031,16 @@
 
           <div class="players-stack" id="playerInputsStack"></div>
 
-          <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;">
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
             <span style="font-size:0.78rem; color:var(--text-muted);">Start: <strong style="color:var(--gold);">1.000 $</strong></span>
             <button class="btn btn-gold btn-sm" onclick="applySessionSettings()">✅ Spieler speichern & Reset</button>
+          </div>
+          <div style="padding-top:10px; border-top:1px solid rgba(255,255,255,0.12); display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;">
+            <label style="display:flex; align-items:center; gap:7px; font-size:0.78rem; font-weight:800; color:var(--neon-cyan); cursor:pointer;">
+              <input type="checkbox" id="devInstantRageCheckbox" onchange="setDevInstantRage(this.checked)" />
+              🛠️ Dev-Modus: 100% Rage direkt nach 1 Sieg
+            </label>
+            <button class="btn btn-ghost btn-sm" onclick="openLoadingDevScreen()">⏳ Loading / Dev</button>
           </div>
         </div>
 
@@ -1135,19 +1142,31 @@
       <section id="screen-roulette" class="screen">
         <div class="casino-felt">
           <!-- 3D Rabbi Character throwing the ball in 360° vitrine -->
-          <div class="rabbi-stage">
-            <div class="vitrine-box" id="rabbiDealerCanvas" title="Ziehen zum 360°-Drehen">
-              <span class="vitrine-rotate-hint">360° ↻</span>
-              <span class="vitrine-badge-name">RABBI ROULETTE</span>
+          <div class="rabbi-stage" style="flex-direction:column; align-items:stretch;">
+            <div class="dealer-top-flex">
+              <div class="vitrine-box" id="rabbiDealerCanvas" title="Ziehen zum 360°-Drehen">
+                <span class="vitrine-rotate-hint">360° ↻</span>
+                <span class="vitrine-badge-name" id="rabbiDealerTag">RABBI ROULETTE</span>
+              </div>
+              <div class="dealer-bubble">
+                <div class="dealer-bubble-head">
+                  <span class="dealer-role-label">✡️ Rabbi am Roulette-Kessel</span>
+                  <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+                    <span class="score-pill" id="rLastHitBadge">Letzte: -</span>
+                    <div class="rage-pill" id="rabbiRagePill">
+                      <span>🔥</span>
+                      <div class="rage-track"><div class="rage-fill" id="rabbiRageFill"></div></div>
+                      <span id="rabbiRagePct">15%</span>
+                    </div>
+                  </div>
+                </div>
+                <div class="dealer-quote" id="rabbiQuote">
+                  „Mazel tov, ihr Scheißkerle! Setzt eure Chips auf Zahlen, Kanten oder Ecken – ich werfe die Kugel!“
+                </div>
+              </div>
             </div>
-            <div class="dealer-bubble">
-              <div class="dealer-bubble-head">
-                <span class="dealer-role-label">✡️ Rabbi am Roulette-Kessel</span>
-                <span class="score-pill" id="rLastHitBadge">Letzte: -</span>
-              </div>
-              <div class="dealer-quote" id="rabbiQuote">
-                „Mazel tov, ihr Scheißkerle! Setzt eure Chips auf Zahlen, Kanten oder Ecken – ich werfe die Kugel!“
-              </div>
+            <div class="quit-notice" id="rabbiPackNotice">
+              📚💰 DER RABBI IST AUSGERASTET! ER PACKT SEIN GROSSES BUCH & DEN GELDSACK EIN UND RÜCKT AB!
             </div>
           </div>
 
@@ -1223,6 +1242,32 @@
           <div class="status-banner" id="pokerStatus">Starte eine neue Texas Hold'em Hand!</div>
         </div>
       </section>
+    
+      <!-- LOADING & DEV SCREEN -->
+      <section id="screen-loading" class="screen">
+        <div class="hero-banner">
+          <h2>⏳ VEGAS PARTY CASINO — LADEBEREICH</h2>
+          <p id="loadingStatusText">Initialisiere 360° 3D-Vitrinen, Hoppity-Hop-Physik & Rabbi-Kessel...</p>
+        </div>
+        <div class="panel-card">
+          <div class="section-title">🛠️ Entwickler-Einstellungen (Dev-Optionen)</div>
+          <div class="section-sub">Direkt beim Start aktivierbar, um lange Rage- und Pack-Animationen sofort nach einem Sieg auszulösen.</div>
+          <div class="zone-box" style="margin-bottom:12px;">
+            <label style="display:flex; align-items:center; gap:8px; font-size:0.84rem; font-weight:800; color:var(--gold); cursor:pointer;">
+              <input type="checkbox" id="loadingDevRageCheckbox" onchange="setDevInstantRage(this.checked)" />
+              ⚡ Sofort 100% Rage nach jedem Sieg (Randy Hoppity-Hop & Rabbi Pack-Animation)
+            </label>
+            <p style="font-size:0.75rem; color:var(--text-muted); margin-top:6px;">
+              Wenn aktiv, springt die Rage bei einem Sieg sofort auf 100%, damit du die komplette Animation testen kannst, ohne viele Runden zu spielen.
+            </p>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button class="btn btn-gold btn-md" style="flex:1;" onclick="finishLoadingToLobby()">🚀 Ins Casino starten</button>
+            <button class="btn btn-cyan btn-md" onclick="triggerTestAnimationsNow()">🎬 Animationen testen</button>
+          </div>
+        </div>
+      </section>
+
     </main>
   </div>
 
@@ -2798,6 +2843,372 @@
       }
       if (customMsg) document.getElementById('pokerStatus').textContent = customMsg;
     }
+
+    let devInstantRage = false;
+    let rabbiRage = 15;
+    let rabbiPackUntil = 0;
+
+    function setDevInstantRage(enabled) {
+      devInstantRage = !!enabled;
+      const c1 = document.getElementById('devInstantRageCheckbox');
+      const c2 = document.getElementById('loadingDevRageCheckbox');
+      if (c1) c1.checked = devInstantRage;
+      if (c2) c2.checked = devInstantRage;
+    }
+
+    function openLoadingDevScreen() {
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      document.getElementById('screen-loading').classList.add('active');
+      document.getElementById('lobbyBtn').style.display = 'inline-flex';
+      setDevInstantRage(devInstantRage);
+    }
+
+    function finishLoadingToLobby() {
+      returnToLobby();
+    }
+
+    function triggerTestAnimationsNow() {
+      randyHopUntil = Date.now() + 4600;
+      dealerRage = 100;
+      cartmanActive = false;
+      rabbiRage = 100;
+      rabbiPackUntil = Date.now() + 5200;
+      AudioFX.hopQuit();
+      syncDealerStageUI("„IT'S LIKE A HOPPITY HOP! Ich hüpfe auf meinen Riesen-Eiern durch den ganzen Laden – schaut genau hin!“");
+      const rQuote = document.getElementById('rabbiQuote');
+      const rPill = document.getElementById('rabbiRagePill');
+      const rFill = document.getElementById('rabbiRageFill');
+      const rPct = document.getElementById('rabbiRagePct');
+      const rNotice = document.getElementById('rabbiPackNotice');
+      if (rQuote) rQuote.textContent = "„Oy gevalt, ihr macht mich wahnsinnig! Ich packe jetzt mein großes Buch und meinen Geldsack ein – Schluss für heute!“";
+      if (rFill) rFill.style.width = "100%";
+      if (rPct) rPct.textContent = "100%";
+      if (rPill) rPill.classList.add('hot');
+      if (rNotice) rNotice.classList.add('active');
+      if (rabbi3D && rabbi3D.triggerPack) rabbi3D.triggerPack(5200);
+      setTimeout(() => {
+        if (rNotice) rNotice.classList.remove('active');
+      }, 5200);
+    }
+
+    const origUpdateDealerRage = updateDealerRage;
+    updateDealerRage = function(delta) {
+      if (devInstantRage && delta > 0 && !cartmanActive) {
+        return origUpdateDealerRage(100);
+      }
+      return origUpdateDealerRage(delta);
+    };
+
+    const origInitDealer3D = initDealer3D;
+    initDealer3D = function(containerId, key) {
+      origInitDealer3D(containerId, key);
+      const inst = activeDealers3D[key];
+      if (!inst || inst._upgradedLongRandy) return;
+      inst._upgradedLongRandy = true;
+      inst.triggerLongHop = function(ms = 4400) {
+        randyHopUntil = Date.now() + ms;
+      };
+    };
+
+    // Override hop duration to a longer, more detailed sequence (4.4s)
+    const origSyncDealerStageUI = syncDealerStageUI;
+    syncDealerStageUI = function(customQuote = null) {
+      if (!cartmanActive && dealerRage >= 100 && randyHopUntil === 0) {
+        randyHopUntil = Date.now() + 4400;
+      }
+      origSyncDealerStageUI(customQuote);
+    };
+
+    // Enhance Rabbi 3D with Rage + Big Book + Money Sack packing animation
+    const origInitRabbi3D = initRabbi3D;
+    initRabbi3D = function(containerId) {
+      const container = document.getElementById(containerId);
+      if (!container || typeof THREE === 'undefined' || rabbi3D) return;
+      origInitRabbi3D(containerId);
+      if (!rabbi3D) return;
+
+      // Add Big Book & Money Sack meshes into the existing scene by rebuilding/augmenting safely
+      const canvases = container.querySelectorAll('canvas');
+      const targetCanvas = canvases[0];
+      if (!targetCanvas) return;
+
+      // Build dedicated detailed Rabbi + Book + Money Sack scene cleanly
+      container.innerHTML = `
+        <span class="vitrine-rotate-hint">360° ↻</span>
+        <span class="vitrine-badge-name" id="rabbiDealerTag">RABBI ROULETTE</span>
+      `;
+
+      const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+      const width = container.clientWidth || 126;
+      const height = container.clientHeight || 136;
+
+      const scene = new THREE.Scene();
+      const camera = new THREE.PerspectiveCamera(42, width / height, 0.1, 100);
+      camera.position.set(0, 0.15, 5.2);
+
+      const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
+      renderer.setPixelRatio(dpr);
+      renderer.setSize(width, height);
+      renderer.outputEncoding = THREE.sRGBEncoding;
+      container.insertBefore(renderer.domElement, container.firstChild);
+
+      scene.add(new THREE.AmbientLight(0xffffff, 1.0));
+      const keyLight = new THREE.DirectionalLight(0xfff8e7, 0.9);
+      keyLight.position.set(2.5, 4.5, 5);
+      scene.add(keyLight);
+
+      addVitrinePedestal(scene, 0x00f0ff);
+
+      const turntableGroup = new THREE.Group();
+      scene.add(turntableGroup);
+      const rotState = { rotY: 0, rotX: 0, userInteracting: false };
+      attachVitrineDrag(container, turntableGroup, rotState);
+
+      const rabbiGroup = new THREE.Group();
+      turntableGroup.add(rabbiGroup);
+
+      const robe = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.62, 0.86, 1.22, 28),
+        new THREE.MeshStandardMaterial({ color: 0x13131a, roughness: 0.7 })
+      );
+      robe.position.y = -0.88;
+      const shawl = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.66, 0.74, 0.4, 28),
+        new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.6 })
+      );
+      shawl.position.y = -0.54;
+      rabbiGroup.add(robe, shawl);
+
+      const headGroup = new THREE.Group();
+      headGroup.position.set(0, 0.36, 0);
+      rabbiGroup.add(headGroup);
+
+      const skinMat = new THREE.MeshStandardMaterial({ color: 0xf6c9ae, roughness: 0.65 });
+      const head = new THREE.Mesh(new THREE.SphereGeometry(0.68, 28, 28), skinMat);
+      head.scale.set(0.95, 1.03, 0.84);
+      const yarmulke = new THREE.Mesh(
+        new THREE.SphereGeometry(0.4, 20, 14, 0, Math.PI * 2, 0, Math.PI * 0.45),
+        new THREE.MeshStandardMaterial({ color: 0x111118, roughness: 0.7 })
+      );
+      yarmulke.position.set(0, 0.59, 0.05);
+      const curlMat = new THREE.MeshStandardMaterial({ color: 0x241811, roughness: 0.8 });
+      const leftCurl = new THREE.Mesh(new THREE.TorusGeometry(0.1, 0.038, 10, 16), curlMat);
+      leftCurl.position.set(-0.65, -0.05, 0.25);
+      const rightCurl = new THREE.Mesh(new THREE.TorusGeometry(0.1, 0.038, 10, 16), curlMat);
+      rightCurl.position.set(0.65, -0.05, 0.25);
+      const beard = new THREE.Mesh(new THREE.ConeGeometry(0.4, 0.5, 20), curlMat);
+      beard.rotation.x = Math.PI;
+      beard.position.set(0, -0.54, 0.36);
+      headGroup.add(head, yarmulke, leftCurl, rightCurl, beard);
+
+      const eyeWhite = new THREE.MeshBasicMaterial({ color: 0xffffff });
+      const pupilMat = new THREE.MeshBasicMaterial({ color: 0x111111 });
+      const browMat = new THREE.MeshBasicMaterial({ color: 0x24140c });
+      const lEye = new THREE.Mesh(new THREE.SphereGeometry(0.155, 18, 18), eyeWhite);
+      lEye.scale.set(0.82, 1.05, 0.35);
+      lEye.position.set(-0.19, 0.12, 0.6);
+      const rEye = new THREE.Mesh(new THREE.SphereGeometry(0.155, 18, 18), eyeWhite);
+      rEye.scale.set(0.82, 1.05, 0.35);
+      rEye.position.set(0.19, 0.12, 0.6);
+      const lPup = new THREE.Mesh(new THREE.SphereGeometry(0.052, 12, 12), pupilMat);
+      lPup.position.set(-0.17, 0.12, 0.68);
+      const rPup = new THREE.Mesh(new THREE.SphereGeometry(0.052, 12, 12), pupilMat);
+      rPup.position.set(0.17, 0.12, 0.68);
+      const lBrow = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.048, 0.06), browMat);
+      lBrow.position.set(-0.2, 0.26, 0.64);
+      const rBrow = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.048, 0.06), browMat);
+      rBrow.position.set(0.2, 0.26, 0.64);
+      const mouth = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.08, 0.07), new THREE.MeshBasicMaterial({ color: 0x3b0909 }));
+      mouth.position.set(0, -0.22, 0.63);
+      headGroup.add(lEye, rEye, lPup, rPup, lBrow, rBrow, mouth);
+
+      const rightArm = new THREE.Mesh(new THREE.SphereGeometry(0.18, 16, 16), skinMat);
+      rightArm.position.set(0.82, -0.62, 0.45);
+      const leftArm = new THREE.Mesh(new THREE.SphereGeometry(0.18, 16, 16), skinMat);
+      leftArm.position.set(-0.82, -0.62, 0.45);
+      rabbiGroup.add(rightArm, leftArm);
+
+      // Big Book ("Großes Buch")
+      const bigBook = new THREE.Group();
+      const cover = new THREE.Mesh(
+        new THREE.BoxGeometry(0.76, 0.96, 0.24),
+        new THREE.MeshStandardMaterial({ color: 0x7c2d12, roughness: 0.55 })
+      );
+      const pages = new THREE.Mesh(
+        new THREE.BoxGeometry(0.68, 0.88, 0.2),
+        new THREE.MeshStandardMaterial({ color: 0xfef9c3, roughness: 0.7 })
+      );
+      pages.position.z = 0.03;
+      const goldTrim = new THREE.Mesh(
+        new THREE.BoxGeometry(0.78, 0.06, 0.26),
+        new THREE.MeshStandardMaterial({ color: 0xffd700, roughness: 0.35, metalness: 0.6 })
+      );
+      goldTrim.position.y = 0.42;
+      bigBook.add(cover, pages, goldTrim);
+      bigBook.position.set(-1.05, -1.15, 0.4);
+      turntableGroup.add(bigBook);
+
+      // Money Sack ("Geldsack")
+      const moneySack = new THREE.Group();
+      const sackBody = new THREE.Mesh(
+        new THREE.SphereGeometry(0.46, 22, 22),
+        new THREE.MeshStandardMaterial({ color: 0xb45309, roughness: 0.8 })
+      );
+      sackBody.scale.set(0.95, 1.12, 0.9);
+      const sackNeck = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.18, 0.26, 0.22, 18),
+        new THREE.MeshStandardMaterial({ color: 0x92400e, roughness: 0.8 })
+      );
+      sackNeck.position.y = 0.52;
+      const sackTie = new THREE.Mesh(
+        new THREE.TorusGeometry(0.2, 0.04, 10, 18),
+        new THREE.MeshStandardMaterial({ color: 0xffd700, roughness: 0.4 })
+      );
+      sackTie.rotation.x = Math.PI / 2;
+      sackTie.position.y = 0.45;
+      const dollarSign = new THREE.Mesh(
+        new THREE.BoxGeometry(0.12, 0.32, 0.08),
+        new THREE.MeshBasicMaterial({ color: 0x39ff14 })
+      );
+      dollarSign.position.set(0, -0.04, 0.42);
+      moneySack.add(sackBody, sackNeck, sackTie, dollarSign);
+      moneySack.position.set(1.05, -1.12, 0.4);
+      turntableGroup.add(moneySack);
+
+      const thrownBall = new THREE.Mesh(
+        new THREE.SphereGeometry(0.14, 18, 18),
+        new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xfff3b0, emissiveIntensity: 0.35 })
+      );
+      thrownBall.visible = false;
+      turntableGroup.add(thrownBall);
+
+      let throwStart = 0;
+      let throwDuration = 1400;
+      let packStart = 0;
+      let packDuration = 5000;
+      let t = 0;
+
+      function animateRabbi() {
+        requestAnimationFrame(animateRabbi);
+        t += 0.06;
+
+        if (!rotState.userInteracting) {
+          rotState.rotY = Math.sin(t * 0.45) * 0.24;
+          turntableGroup.rotation.y = rotState.rotY;
+        }
+
+        const now = Date.now();
+        const isPacking = now - packStart < packDuration;
+        const isThrowing = !isPacking && (now - throwStart < throwDuration);
+
+        if (isPacking) {
+          const p = Math.min(1, (now - packStart) / packDuration);
+          // Anger tint & angry brows
+          skinMat.color.setRGB(0.98, 0.45, 0.35);
+          lBrow.rotation.z = -0.45;
+          rBrow.rotation.z = 0.45;
+          mouth.scale.y = 1.9 + Math.abs(Math.sin(t * 6)) * 0.8;
+
+          // Step 1 (0..0.45): pick up & hug big book; Step 2 (0.45..0.85): grab money sack; Step 3 (0.85..1): stride away
+          const bookLift = Math.min(1, p / 0.45);
+          bigBook.position.x = -1.05 + bookLift * 0.85;
+          bigBook.position.y = -1.15 + bookLift * 0.58;
+          bigBook.position.z = 0.4 + bookLift * 0.32;
+          bigBook.rotation.y = bookLift * 0.5;
+
+          const sackLift = Math.max(0, Math.min(1, (p - 0.35) / 0.5));
+          moneySack.position.x = 1.05 - sackLift * 0.72;
+          moneySack.position.y = -1.12 + sackLift * 0.62;
+          moneySack.position.z = 0.4 + sackLift * 0.35;
+          moneySack.scale.setScalar(1 + sackLift * 0.14);
+
+          const exitShift = Math.max(0, (p - 0.78) / 0.22);
+          rabbiGroup.position.x = exitShift * 1.6;
+          rabbiGroup.position.y = Math.abs(Math.sin(t * 5.5)) * 0.14;
+          rabbiGroup.rotation.z = Math.sin(t * 5.5) * 0.1;
+          bigBook.position.x += exitShift * 1.6;
+          moneySack.position.x += exitShift * 1.6;
+        } else {
+          skinMat.color.setRGB(0.96, 0.79, 0.68);
+          lBrow.rotation.z = 0;
+          rBrow.rotation.z = 0;
+          rabbiGroup.position.x = 0;
+          rabbiGroup.position.y = Math.sin(t * 2.2) * 0.035;
+          rabbiGroup.rotation.z = 0;
+          bigBook.position.set(-1.05, -1.15, 0.4);
+          bigBook.rotation.y = 0;
+          moneySack.position.set(1.05, -1.12, 0.4);
+          moneySack.scale.setScalar(1);
+          mouth.scale.y = isThrowing ? 1.8 : 0.55;
+        }
+
+        if (isThrowing) {
+          const tp = (now - throwStart) / throwDuration;
+          thrownBall.visible = true;
+          thrownBall.position.set(
+            0.82 + Math.sin(tp * Math.PI) * 1.05,
+            -0.42 + Math.sin(tp * Math.PI) * 1.15 - tp * 0.25,
+            0.5 + Math.sin(tp * Math.PI) * 0.75
+          );
+          rightArm.position.y = -0.35 - Math.sin(tp * Math.PI) * 0.42;
+        } else {
+          thrownBall.visible = false;
+          rightArm.position.y = -0.62 + Math.sin(t * 2.6) * 0.06;
+        }
+
+        renderer.render(scene, camera);
+      }
+
+      animateRabbi();
+      rabbi3D = {
+        triggerThrow(ms = 1450) {
+          throwDuration = ms;
+          throwStart = Date.now();
+        },
+        triggerPack(ms = 5000) {
+          packDuration = ms;
+          packStart = Date.now();
+        }
+      };
+    };
+
+    const origFinishRouletteOutcome = finishRouletteOutcome;
+    finishRouletteOutcome = function(winNum) {
+      let wonAny = false;
+      Object.values(rStacks).forEach(st => {
+        if (st.numbers.includes(winNum)) wonAny = true;
+      });
+
+      origFinishRouletteOutcome(winNum);
+
+      if (wonAny) {
+        rabbiRage = devInstantRage ? 100 : Math.min(100, rabbiRage + 35);
+      } else {
+        rabbiRage = Math.max(10, rabbiRage - 10);
+      }
+
+      const fill = document.getElementById('rabbiRageFill');
+      const pct = document.getElementById('rabbiRagePct');
+      const pill = document.getElementById('rabbiRagePill');
+      const notice = document.getElementById('rabbiPackNotice');
+      if (fill) fill.style.width = `${rabbiRage}%`;
+      if (pct) pct.textContent = `${rabbiRage}%`;
+      if (pill) pill.classList.toggle('hot', rabbiRage >= 70);
+
+      if (wonAny && rabbiRage >= 100) {
+        rabbiRage = 25;
+        if (fill) fill.style.width = `${rabbiRage}%`;
+        if (pct) pct.textContent = `${rabbiRage}%`;
+        if (notice) notice.classList.add('active');
+        AudioFX.hopQuit();
+        document.getElementById('rabbiQuote').textContent =
+          "„WIE KÖNNT IHR SCHON WIEDER GEWINNEN?! Ich packe mein großes Buch und meinen Geldsack ein und bin raus hier!“";
+        if (rabbi3D && rabbi3D.triggerPack) rabbi3D.triggerPack(5000);
+        setTimeout(() => {
+          if (notice) notice.classList.remove('active');
+        }, 5000);
+      }
+    };
 
     setPlayerCount(1);
     syncPlayersFromInputs(true);
