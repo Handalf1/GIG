@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>VEGAS PARTY CASINO — v1.9 MOBILE LIVE</title>
+  <title>VEGAS PARTY CASINO — v2.0 CASINO EDITION</title>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <style>
     :root {
@@ -195,9 +195,9 @@
     }
 
     .btn-md {
-      padding: 10px 14px;
-      font-size: 0.88rem;
-      min-height: 42px;
+      padding: 9px 12px;
+      font-size: 0.84rem;
+      min-height: 40px;
     }
 
     .btn:hover:not(:disabled) { transform: translateY(-1.5px); filter: brightness(1.07); }
@@ -612,7 +612,6 @@
       color: transparent;
     }
 
-    /* Smooth pleasant arc glide from shoe */
     .playing-card.card-enter-smooth {
       animation: smoothDealArc 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
     }
@@ -622,16 +621,13 @@
         opacity: 0;
         transform: translate(44px, -36px) rotate(10deg) scale(0.84);
       }
-      65% {
-        opacity: 1;
-      }
+      65% { opacity: 1; }
       100% {
         opacity: 1;
         transform: translate(0, 0) rotate(0deg) scale(1);
       }
     }
 
-    /* Smooth gentle flip for dealer hole card */
     .playing-card.card-flip-smooth {
       animation: smoothFlip 0.48s cubic-bezier(0.22, 1, 0.36, 1) both;
     }
@@ -641,7 +637,6 @@
       100% { transform: perspective(500px) rotateY(0deg) scale(1); }
     }
 
-    /* Smooth sweep toward discard tray */
     .sweeping-cards .playing-card {
       transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.38s ease;
       transform: translate(-65px, -45px) rotate(-14deg) scale(0.75);
@@ -684,7 +679,7 @@
     .action-dock {
       display: flex;
       flex-wrap: wrap;
-      gap: 8px;
+      gap: 7px;
       justify-content: center;
       margin-top: 10px;
       padding: 10px;
@@ -814,7 +809,6 @@
     .r-green { background: #0e884a; }
     .r-slate { background: rgba(255, 255, 255, 0.12); }
 
-    /* Optional Desktop/Tablet Expansion */
     @media (min-width: 720px) {
       .players-stack { grid-template-columns: repeat(2, 1fr); }
       .games-list { grid-template-columns: repeat(2, 1fr); }
@@ -832,7 +826,7 @@
       <div class="topbar-row">
         <div class="brand">
           <div class="brand-title" onclick="returnToLobby()">🎰 VEGAS CASINO</div>
-          <span class="version-badge"><span class="live-dot"></span> v1.9 MOBILE</span>
+          <span class="version-badge"><span class="live-dot"></span> v2.0 CASINO</span>
         </div>
         <div class="nav-actions">
           <button class="btn btn-ghost btn-sm" id="layoutToggleBtn" onclick="toggleLayoutMode()" title="Ansichtsbreite wechseln">📱 Mobil</button>
@@ -848,7 +842,7 @@
       <section id="screen-lobby" class="screen active">
         <div class="hero-banner">
           <h2>✨ VEGAS PARTY CASINO ✨</h2>
-          <p>Handy-Ansicht als Standard • Pass-and-Play (1–5 Spieler) • Randy Marsh & Eric Cartman</p>
+          <p>Handy-Ansicht als Standard • Volle Casino-Optionen (Split, Double, Surrender, Insurance) • Randy & Cartman</p>
         </div>
 
         <div class="panel-card">
@@ -884,8 +878,8 @@
           <div class="game-card" onclick="launchGame('blackjack')">
             <div class="game-card-icon">🃏</div>
             <div class="game-card-body">
-              <h3>Blackjack</h3>
-              <p>Sanfte Kartenanimationen, Schuh & Ablage – bei 100% Rage springt Randy auf dem Gymnastikball, kündigt und Cartman übernimmt!</p>
+              <h3>Blackjack (Casino-Edition)</h3>
+              <p>Hit, Stand, Double Down (auch nach Split), Split & Re-Split bis 4 Hände, Surrender & Insurance gegen Ass!</p>
             </div>
           </div>
 
@@ -939,7 +933,7 @@
                     <span id="bjRagePct">10%</span>
                   </div>
                 </div>
-                <div class="dealer-quote" id="bjDealerQuote">„Oh hey! Ich dachte, das hier ist Amerika! Setzt eure Chips!“</div>
+                <div class="dealer-quote" id="bjDealerQuote">„Oh hey! Ich dachte, das hier ist Amerika! Setzt eure Chips, ihr Penner!“</div>
               </div>
             </div>
             <div class="quit-notice" id="bjQuitNotice">
@@ -1011,7 +1005,7 @@
                     <span id="pokerRagePct">10%</span>
                   </div>
                 </div>
-                <div class="dealer-quote" id="pokerDealerQuote">„Texas Hold'em! Zeigt mir eure Pokerfaces!“</div>
+                <div class="dealer-quote" id="pokerDealerQuote">„Texas Hold'em! Zeigt mir eure Pokerfaces, ihr Penner!“</div>
               </div>
             </div>
             <div class="quit-notice" id="pokerQuitNotice">
@@ -1038,15 +1032,14 @@
 
   <script>
     // ==========================================
-    // GLOBAL STATE & MOBILE DEFAULT (v1.9)
+    // GLOBAL STATE & MOBILE DEFAULT (v2.0 CASINO)
     // ==========================================
     const CHIP_COLORS = ['#ff2a85', '#00f0ff', '#39ff14', '#ffd700', '#a855f7'];
-    let playerCount = 1; // Standardmäßig 1 Spieler
+    let playerCount = 1;
     let players = [];
     let soundEnabled = true;
-    let wideLayout = false; // Handy-Ansicht ist Standard
+    let wideLayout = false;
 
-    // Dealer State: Randy Marsh -> at 100% rage bounces on exercise ball, quits, Eric Cartman takes over
     let dealerRage = 10;
     let cartmanActive = false;
     let randyBounceUntil = 0;
@@ -1079,9 +1072,7 @@
         setTimeout(() => this.tone(659.25, 'sine', 0.12, 0.08), 85);
         setTimeout(() => this.tone(783.99, 'sine', 0.18, 0.09), 170);
       },
-      rage() {
-        this.tone(145, 'sawtooth', 0.24, 0.1);
-      },
+      rage() { this.tone(145, 'sawtooth', 0.24, 0.1); },
       boingQuit() {
         this.tone(180, 'sine', 0.18, 0.11);
         setTimeout(() => this.tone(320, 'triangle', 0.18, 0.11), 110);
@@ -1193,33 +1184,33 @@
     // ==========================================
     const RANDY_QUOTES = {
       calm: [
-        "„Oh hey! Ich dachte, das hier ist Amerika! Setzt eure Chips!“",
-        "„Ganz ruhig, Leute... Randy hat alles im Griff. Glaub ich.“",
-        "„Schauen wir mal, wer hier heute den Schnauzer zieht!“"
+        "„Oh hey! Ich dachte, das hier ist Amerika! Setzt eure Chips, ihr Penner!“",
+        "„Ganz ruhig, ihr Wichser... Randy hat alles im Griff. Glaub ich.“",
+        "„Schauen wir mal, welcher Vollidiot heute den Schnauzer zieht!“"
       ],
       annoyed: [
-        "„Was?! Schon wieder gewonnen?! Zählt ihr etwa Karten?!“",
-        "„Mein Puls steigt... Hört auf, Randy Marsh zu ärgern!“",
-        "„Das ist doch Schiebung! Ich schwöre, der Tisch ist gegen mich!“"
+        "„Was?! Schon wieder gewonnen, ihr Scheißkerle?! Zählt ihr etwa Karten?!“",
+        "„Mein Puls steigt... Hört auf, Randy Marsh wie ein Arschloch zu behandeln!“",
+        "„Das ist doch Schiebung, ihr Dreckssäcke! Der Tisch ist gegen mich!“"
       ],
       rage: [
-        "„AAAAARGH! ICH RASTE GLEICH AUS! NOCH EIN GEWINN UND ES KNALLT!“",
-        "„SHAROOOOON! DIE MACHEN MICH FERTIG! MEIN RAGE-LEVEL KOCHT!“"
+        "„AAAAARGH! ICH RASTE GLEICH AUS, IHR VERDAMMTEN IDIOTEN! NOCH EIN GEWINN UND ES KNALLT!“",
+        "„SHAROOOOON! DIE SCHEISSKERLE MACHEN MICH FERTIG! MEIN RAGE-LEVEL KOCHT!“"
       ],
       quitBall: [
-        "„BOING! BOING! ICH KÜNDE! DER GYMNASTIKBALL TRÄGT MICH HIER RAUS — MACHT EUREM KRAM ALLEINE!“"
+        "„BOING! BOING! FICKT EUCH ALLE, ICH KÜNDE! DER GYMNASTIKBALL TRÄGT MICH HIER RAUS — MACHT EUREM SCHEISS ALLEINE!“"
       ],
       dealerWin: [
-        "„HAHAHA! BOOM! Randy Marsh rasiert euch komplett ab! Oh yeah!“",
-        "„Haus gewinnt! Schiebt die Chips rüber zum Meister!“"
+        "„HAHAHA! BOOM! Randy Marsh rasiert euch Wichser komplett ab! Oh yeah!“",
+        "„Haus gewinnt, ihr Loser! Schiebt die Scheiß-Chips rüber zum Meister!“"
       ]
     };
 
     const CARTMAN_QUOTES = [
-      "„Respektiert meine Dealer-Autorität! Randy ist auf dem Ball abgehauen – ich übernehme jetzt!“",
-      "„Screw you guys, ich bin der Boss an diesem Tisch! Setzt gefälligst eure Kohle!“",
-      "„Oh, wie süß! Ihr wollt gegen den großen Eric Cartman zocken? Lächerlich!“",
-      "„Geht doch nach Hause, wenn ihr keine Chips mehr habt! Haha!“"
+      "„Respektiert meine verdammte Dealer-Autorität, ihr Scheißkerle! Randy ist auf dem Ball abgehauen – ich übernehme jetzt!“",
+      "„Screw you guys, ich bin der Boss an diesem Tisch, ihr dummen Arschlöcher! Setzt gefälligst eure Kohle!“",
+      "„Oh, wie süß! Ihr Wichser wollt gegen den großen Eric Cartman zocken? Lächerlich!“",
+      "„Geht doch nach Hause und heult euch aus, wenn ihr keine Chips mehr habt, ihr Idioten! Haha!“"
     ];
 
     function syncDealerStageUI(customQuote = null) {
@@ -1277,12 +1268,11 @@
         AudioFX.boingQuit();
         syncDealerStageUI(RANDY_QUOTES.quitBall[0]);
 
-        // After bouncing & quitting on the exercise ball, Eric Cartman replaces him
         setTimeout(() => {
           cartmanActive = true;
           dealerRage = 25;
           AudioFX.win();
-          syncDealerStageUI("„Respektiert meine Autorität! Randy hat gekündigt – Eric Cartman ist jetzt euer Dealer!“");
+          syncDealerStageUI("„Respektiert meine verdammte Dealer-Autorität, ihr Scheißkerle! Randy hat gekündigt – Eric Cartman ist jetzt euer Dealer!“");
         }, 1650);
         return;
       }
@@ -1319,7 +1309,6 @@
       const rootGroup = new THREE.Group();
       scene.add(rootGroup);
 
-      // Exercise ball (visible when Randy bounces & quits at 100% rage)
       const ballMat = new THREE.MeshLambertMaterial({ color: 0x3b82f6 });
       const exerciseBall = new THREE.Mesh(new THREE.SphereGeometry(0.95, 24, 24), ballMat);
       exerciseBall.position.set(0, -1.25, 0);
@@ -1341,7 +1330,6 @@
         const skinColor = isCartman ? 0xf8d2b8 : 0xf7cbb0;
         skinMat = new THREE.MeshLambertMaterial({ color: skinColor });
 
-        // Torso
         const torsoMat = new THREE.MeshLambertMaterial({ color: isCartman ? 0xd92626 : 0x2b7a78 });
         const torso = new THREE.Mesh(
           new THREE.CylinderGeometry(isCartman ? 0.85 : 0.64, isCartman ? 0.98 : 0.8, isCartman ? 1.2 : 1.25, 22),
@@ -1350,7 +1338,6 @@
         torso.position.y = -0.95;
         charGroup.add(torso);
 
-        // Head
         headGroup = new THREE.Group();
         headGroup.position.set(0, 0.35, 0);
         charGroup.add(headGroup);
@@ -1360,7 +1347,6 @@
         headGroup.add(headMesh);
 
         if (isCartman) {
-          // Cartman's cyan/yellow beanie
           const capMat = new THREE.MeshLambertMaterial({ color: 0x00b4d8 });
           const cap = new THREE.Mesh(new THREE.SphereGeometry(0.77, 24, 16, 0, Math.PI * 2, 0, Math.PI * 0.54), capMat);
           cap.scale.set(1.09, 1.02, 0.85);
@@ -1373,7 +1359,6 @@
           pom.position.set(0, 0.84, 0);
           headGroup.add(cap, brim, pom);
         } else {
-          // Randy's hair, green casino visor & mustache
           const hairMat = new THREE.MeshLambertMaterial({ color: 0x2b1b12 });
           const hair = new THREE.Mesh(new THREE.SphereGeometry(0.77, 22, 14, 0, Math.PI * 2, 0, Math.PI * 0.5), hairMat);
           hair.scale.set(0.95, 1.04, 0.83);
@@ -1582,23 +1567,36 @@
     }
 
     // ==========================================
-    // 2. BLACKJACK
+    // 2. BLACKJACK — FULL CASINO PLAYER OPTIONS + MAX FUN
+    // Casino-standard options enabled:
+    // - Split & Re-Split (same rank OR 10-value cards, up to 4 hands)
+    // - Double Down on ANY 2 cards (including split hands)
+    // - Surrender (give up initial unsplit 2-card hand, get 50% bet back)
+    // - Insurance (side bet up to half original bet when Dealer shows Ace; pays 2:1 if Dealer has Blackjack)
     // ==========================================
     let bjState = {
       shoe: [],
       discard: 0,
-      phase: 'BETTING',
-      bets: [],
-      hands: [],
+      phase: 'BETTING', // BETTING | INSURANCE | PLAYING | DONE
+      baseBets: [],
+      insuranceBets: [],
+      playerHands: [],
       dealerHand: [],
       activePlayer: 0,
+      activeHandIdx: 0,
       revealDealer: false
     };
 
-    function bjHandValue(hand) {
+    function bjCardRankValue(rank) {
+      if (['J', 'Q', 'K'].includes(rank)) return 10;
+      if (rank === 'A') return 11;
+      return parseInt(rank);
+    }
+
+    function bjHandValue(cards) {
       let total = 0;
       let aces = 0;
-      for (const c of hand) {
+      for (const c of cards) {
         if (['J', 'Q', 'K'].includes(c.rank)) total += 10;
         else if (c.rank === 'A') { total += 11; aces++; }
         else total += parseInt(c.rank);
@@ -1608,6 +1606,14 @@
         aces--;
       }
       return total;
+    }
+
+    function canSplitHand(handObj, playerChips) {
+      if (!handObj || handObj.cards.length !== 2 || handObj.surrendered) return false;
+      if (bjState.playerHands[bjState.activePlayer].length >= 4) return false;
+      if (playerChips < handObj.bet) return false;
+      const [c1, c2] = handObj.cards;
+      return c1.rank === c2.rank || bjCardRankValue(c1.rank) === bjCardRankValue(c2.rank);
     }
 
     function drawFromShoe() {
@@ -1622,67 +1628,193 @@
     function initBlackjack() {
       if (bjState.shoe.length === 0) bjState.shoe = createShuffledDeck(2);
       bjState.phase = 'BETTING';
-      bjState.bets = players.map(p => Math.min(100, p.chips));
-      bjState.hands = players.map(() => []);
+      bjState.baseBets = players.map(p => Math.min(100, p.chips));
+      bjState.insuranceBets = players.map(() => 0);
+      bjState.playerHands = players.map(() => []);
       bjState.dealerHand = [];
       bjState.activePlayer = 0;
+      bjState.activeHandIdx = 0;
       bjState.revealDealer = false;
       renderBlackjack();
     }
 
     function startBlackjackRound() {
       for (let i = 0; i < players.length; i++) {
-        const bet = bjState.bets[i];
+        const bet = bjState.baseBets[i];
         if (bet <= 0 || bet > players[i].chips) {
           alert(`Bitte gültigen Einsatz für ${players[i].name} wählen!`);
           return;
         }
         players[i].chips -= bet;
       }
+      bjState.insuranceBets = players.map(() => 0);
       updateScoreboard();
 
       bjState.phase = 'PLAYING';
       bjState.revealDealer = false;
       bjState.activePlayer = 0;
-      bjState.hands = players.map(() => [drawFromShoe(), drawFromShoe()]);
+      bjState.activeHandIdx = 0;
+      bjState.playerHands = players.map((_, i) => [{
+        cards: [drawFromShoe(), drawFromShoe()],
+        bet: bjState.baseBets[i],
+        isSplit: false,
+        fromAces: false,
+        stand: false,
+        surrendered: false
+      }]);
       bjState.dealerHand = [drawFromShoe(), drawFromShoe()];
 
-      advanceBlackjackTurn(true);
+      // Offer Insurance if dealer upcard is Ace and at least one player has chips for it
+      if (bjState.dealerHand[0].rank === 'A' && players.some((p, i) => p.chips >= Math.floor(bjState.baseBets[i] / 2) && bjState.baseBets[i] >= 2)) {
+        bjState.phase = 'INSURANCE';
+        renderBlackjack('Dealer zeigt ein Ass! Versicherung (Insurance, halber Einsatz, zahlt 2:1 bei Dealer-Blackjack) gewünscht?');
+        return;
+      }
+
+      positionToNextPlayableHand(0, 0, true);
       renderBlackjack();
     }
 
+    function takeInsuranceAll() {
+      players.forEach((p, i) => {
+        const ins = Math.floor(bjState.baseBets[i] / 2);
+        if (ins > 0 && p.chips >= ins) {
+          p.chips -= ins;
+          bjState.insuranceBets[i] = ins;
+        }
+      });
+      updateScoreboard();
+      bjState.phase = 'PLAYING';
+      positionToNextPlayableHand(0, 0, true);
+      renderBlackjack('Versicherung abgeschlossen! Wie spielt ihr eure Hände?');
+    }
+
+    function declineInsuranceAll() {
+      bjState.phase = 'PLAYING';
+      positionToNextPlayableHand(0, 0, true);
+      renderBlackjack('Keine Versicherung. Wie spielt ihr eure Hände?');
+    }
+
+    function bjSplit() {
+      const pIdx = bjState.activePlayer;
+      const hIdx = bjState.activeHandIdx;
+      const player = players[pIdx];
+      const handsArr = bjState.playerHands[pIdx];
+      const curHand = handsArr[hIdx];
+
+      if (!canSplitHand(curHand, player.chips)) return;
+
+      const splitAces = curHand.cards[0].rank === 'A' && curHand.cards[1].rank === 'A';
+      player.chips -= curHand.bet;
+      updateScoreboard(pIdx);
+
+      const cardA = curHand.cards[0];
+      const cardB = curHand.cards[1];
+
+      const hand1 = {
+        cards: [cardA, drawFromShoe()],
+        bet: curHand.bet,
+        isSplit: true,
+        fromAces: splitAces,
+        stand: false,
+        surrendered: false
+      };
+      const hand2 = {
+        cards: [cardB, drawFromShoe()],
+        bet: curHand.bet,
+        isSplit: true,
+        fromAces: splitAces,
+        stand: false,
+        surrendered: false
+      };
+
+      handsArr.splice(hIdx, 1, hand1, hand2);
+
+      const prompt = `Karten geteilt! ${player.name} hat jetzt ${handsArr.length} Hände – wie wollt ihr mit den Händen weiterspielen?`;
+      syncDealerStageUI(
+        cartmanActive
+          ? "„Oh super, noch mehr Hände für dich, du kleiner Wichser! Wie willst du mit deinen Händen weitermachen?!“"
+          : "„Karten sind geteilt, ihr Scheißkerle! Wie wollt ihr mit den Händen weiterspielen?!“"
+      );
+      positionToNextPlayableHand(pIdx, hIdx, false);
+      renderBlackjack(prompt);
+    }
+
     function bjHit() {
-      const idx = bjState.activePlayer;
-      bjState.hands[idx].push(drawFromShoe());
-      if (bjHandValue(bjState.hands[idx]) >= 21) {
-        advanceBlackjackTurn(false);
+      const pIdx = bjState.activePlayer;
+      const hIdx = bjState.activeHandIdx;
+      const handObj = bjState.playerHands[pIdx][hIdx];
+      handObj.cards.push(drawFromShoe());
+
+      if (bjHandValue(handObj.cards) >= 21) {
+        handObj.stand = true;
+        positionToNextPlayableHand(pIdx, hIdx + 1, false);
       }
       renderBlackjack();
     }
 
     function bjStand() {
-      advanceBlackjackTurn(false);
+      const pIdx = bjState.activePlayer;
+      const hIdx = bjState.activeHandIdx;
+      bjState.playerHands[pIdx][hIdx].stand = true;
+      positionToNextPlayableHand(pIdx, hIdx + 1, false);
       renderBlackjack();
     }
 
     function bjDouble() {
-      const idx = bjState.activePlayer;
-      const bet = bjState.bets[idx];
-      if (players[idx].chips < bet) return;
-      players[idx].chips -= bet;
-      bjState.bets[idx] *= 2;
-      updateScoreboard(idx);
-      bjState.hands[idx].push(drawFromShoe());
-      advanceBlackjackTurn(false);
+      const pIdx = bjState.activePlayer;
+      const hIdx = bjState.activeHandIdx;
+      const handObj = bjState.playerHands[pIdx][hIdx];
+      const player = players[pIdx];
+      if (!handObj || handObj.surrendered || handObj.cards.length !== 2 || player.chips < handObj.bet) return;
+
+      player.chips -= handObj.bet;
+      handObj.bet *= 2;
+      handObj.cards.push(drawFromShoe());
+      handObj.stand = true;
+      updateScoreboard(pIdx);
+      positionToNextPlayableHand(pIdx, hIdx + 1, false);
       renderBlackjack();
     }
 
-    function advanceBlackjackTurn(initial) {
-      if (!initial) bjState.activePlayer++;
-      while (bjState.activePlayer < players.length && bjHandValue(bjState.hands[bjState.activePlayer]) >= 21) {
-        bjState.activePlayer++;
+    function bjSurrender() {
+      const pIdx = bjState.activePlayer;
+      const hIdx = bjState.activeHandIdx;
+      const handObj = bjState.playerHands[pIdx][hIdx];
+      const player = players[pIdx];
+      // Surrender allowed on initial 2-card unsplit hand
+      if (!handObj || handObj.isSplit || handObj.cards.length !== 2 || handObj.surrendered) return;
+
+      const refund = Math.floor(handObj.bet / 2);
+      player.chips += refund;
+      handObj.surrendered = true;
+      handObj.stand = true;
+      updateScoreboard(pIdx);
+      positionToNextPlayableHand(pIdx, hIdx + 1, false);
+      renderBlackjack(`${player.name} gibt auf (Surrender) und erhält ${refund} $ zurück.`);
+    }
+
+    function positionToNextPlayableHand(startP, startH, isStart) {
+      let p = startP;
+      let h = startH;
+
+      while (p < players.length) {
+        const handsArr = bjState.playerHands[p];
+        while (h < handsArr.length) {
+          const obj = handsArr[h];
+          const val = bjHandValue(obj.cards);
+          if (!obj.stand && !obj.surrendered && val < 21) {
+            bjState.activePlayer = p;
+            bjState.activeHandIdx = h;
+            return;
+          }
+          h++;
+        }
+        p++;
+        h = 0;
       }
-      if (bjState.activePlayer >= players.length) {
+
+      if (!isStart || players.length > 0) {
         resolveBlackjackDealer();
       }
     }
@@ -1691,7 +1823,12 @@
       bjState.phase = 'DONE';
       bjState.revealDealer = true;
 
-      if (bjState.hands.some(h => bjHandValue(h) <= 21)) {
+      const dealerHasBJ = bjState.dealerHand.length === 2 && bjHandValue(bjState.dealerHand) === 21;
+      const anyLiveHand = bjState.playerHands.some(arr =>
+        arr.some(obj => !obj.surrendered && bjHandValue(obj.cards) <= 21)
+      );
+
+      if (anyLiveHand && !dealerHasBJ) {
         while (bjHandValue(bjState.dealerHand) < 17) {
           bjState.dealerHand.push(drawFromShoe());
         }
@@ -1701,24 +1838,41 @@
       let wins = 0;
       const notes = [];
 
-      players.forEach((p, idx) => {
-        const pVal = bjHandValue(bjState.hands[idx]);
-        const bet = bjState.bets[idx];
-        const natBJ = pVal === 21 && bjState.hands[idx].length === 2;
-
-        if (pVal > 21) {
-          notes.push(`${p.name}: Überkauft`);
-        } else if (dVal > 21 || pVal > dVal) {
-          const pay = natBJ ? Math.floor(bet * 2.5) : bet * 2;
-          p.chips += pay;
-          wins++;
-          notes.push(`${p.name}: +${pay - bet} $`);
-        } else if (pVal === dVal) {
-          p.chips += bet;
-          notes.push(`${p.name}: Push`);
-        } else {
-          notes.push(`${p.name}: Verloren`);
+      players.forEach((p, pIdx) => {
+        if (bjState.insuranceBets[pIdx] > 0 && dealerHasBJ) {
+          const insPay = bjState.insuranceBets[pIdx] * 3; // returns stake + 2:1 win
+          p.chips += insPay;
+          notes.push(`${p.name}: Insurance +${bjState.insuranceBets[pIdx] * 2} $`);
         }
+
+        const handsArr = bjState.playerHands[pIdx];
+        handsArr.forEach((obj, hIdx) => {
+          const label = handsArr.length > 1 ? `${p.name} (Hand ${hIdx + 1})` : p.name;
+          if (obj.surrendered) {
+            notes.push(`${label}: Surrender`);
+            return;
+          }
+
+          const pVal = bjHandValue(obj.cards);
+          const bet = obj.bet;
+          const natBJ = !obj.isSplit && pVal === 21 && obj.cards.length === 2 && !dealerHasBJ;
+
+          if (pVal > 21) {
+            notes.push(`${label}: Überkauft`);
+          } else if (dealerHasBJ && !(!obj.isSplit && pVal === 21 && obj.cards.length === 2)) {
+            notes.push(`${label}: Dealer-BJ`);
+          } else if (dVal > 21 || pVal > dVal) {
+            const pay = natBJ ? Math.floor(bet * 2.5) : bet * 2;
+            p.chips += pay;
+            wins++;
+            notes.push(`${label}: +${pay - bet} $`);
+          } else if (pVal === dVal) {
+            p.chips += bet;
+            notes.push(`${label}: Push`);
+          } else {
+            notes.push(`${label}: Verloren`);
+          }
+        });
       });
 
       updateScoreboard();
@@ -1739,14 +1893,17 @@
       felt.classList.add('sweeping-cards');
       AudioFX.cardSlide();
       setTimeout(() => {
-        const used = bjState.dealerHand.length + bjState.hands.reduce((a, h) => a + h.length, 0);
+        const used = bjState.dealerHand.length + bjState.playerHands.reduce(
+          (sum, arr) => sum + arr.reduce((s, h) => s + h.cards.length, 0),
+          0
+        );
         bjState.discard += used;
         felt.classList.remove('sweeping-cards');
         initBlackjack();
       }, 420);
     }
 
-    function renderBlackjack() {
+    function renderBlackjack(customStatus = null) {
       document.getElementById('bjShoeCount').textContent = bjState.shoe.length;
       document.getElementById('bjDiscardCount').textContent = bjState.discard;
 
@@ -1766,24 +1923,41 @@
       }
 
       const zones = document.getElementById('bjPlayersZones');
-      zones.innerHTML = players.map((p, idx) => {
-        const active = bjState.phase === 'PLAYING' && bjState.activePlayer === idx;
-        const val = bjState.hands[idx].length ? bjHandValue(bjState.hands[idx]) : '-';
+      zones.innerHTML = players.map((p, pIdx) => {
+        const handsArr = bjState.playerHands[pIdx] || [];
+        const isPlayerTurn = bjState.phase === 'PLAYING' && bjState.activePlayer === pIdx;
+        const insAmt = bjState.insuranceBets[pIdx] || 0;
+
         return `
-          <div class="zone-box ${active ? 'active-zone' : ''}">
+          <div class="zone-box ${isPlayerTurn ? 'active-zone' : ''}">
             <div class="zone-head">
-              <span><span class="chip-dot" style="background:${p.color}"></span> ${p.name} (${bjState.bets[idx]} $)</span>
-              <span class="score-pill">Punkte: ${val}</span>
+              <span><span class="chip-dot" style="background:${p.color}"></span> ${p.name} ${insAmt > 0 ? `(🛡️ ${insAmt}$)` : ''}</span>
+              <span class="score-pill">${handsArr.length > 1 ? `${handsArr.length} Hände` : `Einsatz: ${bjState.baseBets[pIdx]} $`}</span>
             </div>
             ${bjState.phase === 'BETTING' ? `
               <div style="display:flex; align-items:center; gap:8px; margin-top:6px;">
                 <span style="font-size:0.76rem; color:var(--text-muted);">Einsatz:</span>
-                <input type="number" min="10" max="${p.chips}" step="10" value="${bjState.bets[idx]}"
-                  onchange="bjState.bets[${idx}] = Math.max(0, Math.min(${p.chips}, parseInt(this.value)||0))"
+                <input type="number" min="10" max="${p.chips}" step="10" value="${bjState.baseBets[pIdx]}"
+                  onchange="bjState.baseBets[${pIdx}] = Math.max(0, Math.min(${p.chips}, parseInt(this.value)||0))"
                   style="width:82px; padding:5px 8px; border-radius:8px; border:1px solid var(--gold); background:#0a0614; color:#fff; font-weight:800;" />
               </div>
             ` : `
-              <div class="cards-row">${bjState.hands[idx].map(c => renderCardHTML(c)).join('')}</div>
+              <div style="display:grid; gap:8px; margin-top:6px;">
+                ${handsArr.map((hObj, hIdx) => {
+                  const activeHand = isPlayerTurn && bjState.activeHandIdx === hIdx;
+                  const val = bjHandValue(hObj.cards);
+                  const stateTag = hObj.surrendered ? ' (Surrender)' : (val > 21 ? ' (Bust)' : '');
+                  return `
+                    <div style="padding:7px 9px; border-radius:11px; background:rgba(0,0,0,0.28); border:1px solid ${activeHand ? 'var(--neon-cyan)' : 'rgba(255,255,255,0.1)'};">
+                      <div style="display:flex; justify-content:space-between; align-items:center; font-size:0.76rem; margin-bottom:4px;">
+                        <strong>${handsArr.length > 1 ? `Hand ${hIdx + 1}` : 'Hand'} (${hObj.bet} $) ${activeHand ? '👈 DRAN' : ''}</strong>
+                        <span class="score-pill">Punkte: ${val}${stateTag}</span>
+                      </div>
+                      <div class="cards-row">${hObj.cards.map(c => renderCardHTML(c)).join('')}</div>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
             `}
           </div>
         `;
@@ -1793,18 +1967,42 @@
       if (bjState.phase === 'BETTING') {
         updateScoreboard(-1);
         ctrl.innerHTML = `<button class="btn btn-gold btn-md" style="width:100%;" onclick="startBlackjackRound()">🃏 Karten austeilen</button>`;
-        document.getElementById('bjStatus').textContent = 'Einsatz festlegen und austeilen.';
+        document.getElementById('bjStatus').textContent = customStatus || 'Einsatz festlegen und austeilen.';
+      } else if (bjState.phase === 'INSURANCE') {
+        updateScoreboard(-1);
+        ctrl.innerHTML = `
+          <button class="btn btn-gold btn-md" onclick="takeInsuranceAll()">🛡️ Insurance nehmen</button>
+          <button class="btn btn-ghost btn-md" onclick="declineInsuranceAll()">✖️ Nein, danke</button>
+        `;
+        document.getElementById('bjStatus').textContent = customStatus || 'Dealer zeigt ein Ass: Insurance nehmen?';
       } else if (bjState.phase === 'PLAYING') {
-        const curIdx = bjState.activePlayer;
-        const curP = players[curIdx];
-        updateScoreboard(curIdx);
-        const canDbl = bjState.hands[curIdx].length === 2 && curP.chips >= bjState.bets[curIdx];
+        const pIdx = bjState.activePlayer;
+        const hIdx = bjState.activeHandIdx;
+        const curP = players[pIdx];
+        const curHandObj = bjState.playerHands[pIdx][hIdx];
+        updateScoreboard(pIdx);
+
+        const canDbl = curHandObj && !curHandObj.surrendered && curHandObj.cards.length === 2 && curP.chips >= curHandObj.bet;
+        const canSplit = canSplitHand(curHandObj, curP.chips);
+        const canSurr = curHandObj && !curHandObj.isSplit && !curHandObj.surrendered && curHandObj.cards.length === 2;
+        const multiHandsCount = bjState.playerHands[pIdx].length;
+
         ctrl.innerHTML = `
           <button class="btn btn-cyan btn-md" onclick="bjHit()">➕ Hit</button>
           <button class="btn btn-gold btn-md" onclick="bjStand()">✋ Stand</button>
           <button class="btn btn-pink btn-md" onclick="bjDouble()" ${canDbl ? '' : 'disabled'}>⚡ Double</button>
+          <button class="btn btn-gold btn-md" onclick="bjSplit()" ${canSplit ? '' : 'disabled'}>✂️ Split</button>
+          <button class="btn btn-ghost btn-md" onclick="bjSurrender()" ${canSurr ? '' : 'disabled'}>🏳️ Surrender</button>
         `;
-        document.getElementById('bjStatus').textContent = `${curP.name} ist dran.`;
+
+        if (customStatus) {
+          document.getElementById('bjStatus').textContent = customStatus;
+        } else if (multiHandsCount > 1) {
+          document.getElementById('bjStatus').textContent =
+            `${curP.name} hat ${multiHandsCount} Hände – wie spielt ihr mit Hand ${hIdx + 1} weiter?`;
+        } else {
+          document.getElementById('bjStatus').textContent = `${curP.name} ist dran.`;
+        }
       } else {
         updateScoreboard(-1);
         ctrl.innerHTML = `<button class="btn btn-gold btn-md" style="width:100%;" onclick="nextBlackjackRoundSmooth()">🧹 Abräumen & Nächste Runde</button>`;
