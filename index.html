@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>VEGAS PARTY CASINO — v2.1 RABBI ROULETTE</title>
+  <title>VEGAS PARTY CASINO — v2.2 3D VITRINE EDITION</title>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <style>
     :root {
@@ -48,7 +48,7 @@
       min-height: 100dvh;
       display: flex;
       flex-direction: column;
-      background: rgba(10, 6, 20, 0.72);
+      background: rgba(10, 6, 20, 0.74);
       box-shadow: 0 0 50px rgba(0, 0, 0, 0.75);
       border-left: 1px solid rgba(255, 215, 0, 0.14);
       border-right: 1px solid rgba(255, 215, 0, 0.14);
@@ -109,7 +109,7 @@
       background: rgba(57, 255, 20, 0.14);
       border: 1px solid rgba(57, 255, 20, 0.75);
       color: var(--neon-green);
-      font-size: 0.66rem;
+      font-size: 0.65rem;
       font-weight: 800;
       letter-spacing: 0.4px;
       flex-shrink: 0;
@@ -402,6 +402,63 @@
       line-height: 1.32;
     }
 
+    /* ==========================================
+       360° ROTATABLE 3D CHARACTER VITRINE WINDOW
+       ========================================== */
+    .vitrine-box {
+      width: 126px;
+      height: 136px;
+      border-radius: 16px;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 50% 18%, rgba(0, 240, 255, 0.22), transparent 55%),
+        linear-gradient(180deg, rgba(22, 16, 42, 0.92), rgba(9, 6, 20, 0.96));
+      border: 2px solid rgba(255, 215, 0, 0.72);
+      box-shadow:
+        inset 0 0 18px rgba(0, 240, 255, 0.2),
+        0 8px 20px rgba(0, 0, 0, 0.55);
+      position: relative;
+      flex-shrink: 0;
+      cursor: grab;
+      touch-action: none;
+    }
+
+    .vitrine-box:active {
+      cursor: grabbing;
+      border-color: var(--neon-cyan);
+    }
+
+    .vitrine-badge-name {
+      position: absolute;
+      bottom: 4px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(6, 4, 14, 0.88);
+      color: var(--gold);
+      font-size: 0.58rem;
+      font-weight: 900;
+      padding: 2px 6px;
+      border-radius: 6px;
+      white-space: nowrap;
+      border: 1px solid rgba(255, 215, 0, 0.45);
+      pointer-events: none;
+      z-index: 4;
+    }
+
+    .vitrine-rotate-hint {
+      position: absolute;
+      top: 4px;
+      right: 4px;
+      background: rgba(0, 0, 0, 0.65);
+      color: var(--neon-cyan);
+      font-size: 0.56rem;
+      font-weight: 800;
+      padding: 1px 5px;
+      border-radius: 6px;
+      pointer-events: none;
+      z-index: 4;
+    }
+
     /* Casino Felt Table */
     .casino-felt {
       background: radial-gradient(ellipse at 50% 25%, var(--bg-felt) 0%, var(--bg-felt-dark) 88%);
@@ -429,32 +486,6 @@
       display: flex;
       align-items: center;
       gap: 10px;
-    }
-
-    .dealer-canvas-box {
-      width: 112px;
-      height: 118px;
-      border-radius: 14px;
-      overflow: hidden;
-      background: radial-gradient(circle at center, #2c194e, #110a21);
-      border: 1.5px solid var(--gold);
-      position: relative;
-      flex-shrink: 0;
-    }
-
-    .dealer-badge-name {
-      position: absolute;
-      bottom: 3px;
-      left: 50%;
-      transform: translateX(-50%);
-      background: rgba(0, 0, 0, 0.82);
-      color: var(--gold);
-      font-size: 0.62rem;
-      font-weight: 800;
-      padding: 1px 6px;
-      border-radius: 6px;
-      white-space: nowrap;
-      border: 1px solid rgba(255, 215, 0, 0.35);
     }
 
     .dealer-bubble {
@@ -725,10 +756,7 @@
       100% { transform: rotateY(1440deg) translateY(0); }
     }
 
-    /* ==========================================
-       ROULETTE: RABBI 3D + FLUID WHEEL + FULL BOARD
-       + BETWEEN-NUMBER SPLITS/CORNERS + STACKS
-       ========================================== */
+    /* Roulette */
     .rabbi-stage {
       background: rgba(7, 5, 15, 0.72);
       border: 1.5px solid rgba(255, 215, 0, 0.4);
@@ -738,32 +766,6 @@
       display: flex;
       align-items: center;
       gap: 10px;
-    }
-
-    .rabbi-canvas-box {
-      width: 118px;
-      height: 118px;
-      border-radius: 14px;
-      overflow: hidden;
-      background: radial-gradient(circle at center, #233b5e, #0d1324);
-      border: 1.5px solid var(--gold);
-      position: relative;
-      flex-shrink: 0;
-    }
-
-    .rabbi-tag {
-      position: absolute;
-      bottom: 3px;
-      left: 50%;
-      transform: translateX(-50%);
-      background: rgba(0, 0, 0, 0.85);
-      color: var(--gold);
-      font-size: 0.6rem;
-      font-weight: 800;
-      padding: 1px 6px;
-      border-radius: 6px;
-      white-space: nowrap;
-      border: 1px solid rgba(255, 215, 0, 0.35);
     }
 
     .roulette-wheel-wrap {
@@ -852,7 +854,6 @@
       to { transform: scale(1.08); }
     }
 
-    /* Between-number hotzones (Split horizontal/vertical & Corner 4-way) */
     .split-h-zone {
       position: absolute;
       right: -5px;
@@ -899,7 +900,6 @@
       box-shadow: 0 0 8px rgba(255, 42, 133, 0.8);
     }
 
-    /* Chip Stack Visual & Animated Count Badge */
     .chip-stack-badge {
       position: absolute;
       top: -6px;
@@ -985,7 +985,7 @@
       .players-stack { grid-template-columns: repeat(2, 1fr); }
       .games-list { grid-template-columns: repeat(2, 1fr); }
       .outside-grid { grid-template-columns: repeat(3, 1fr); }
-      .dealer-canvas-box, .rabbi-canvas-box { width: 132px; height: 132px; }
+      .vitrine-box { width: 146px; height: 152px; }
       .playing-card { width: 60px; height: 86px; font-size: 0.94rem; }
       .r-table-matrix { grid-template-columns: 42px repeat(12, 46px); gap: 5px; }
       .r-cell { height: 50px; font-size: 0.92rem; }
@@ -998,7 +998,7 @@
       <div class="topbar-row">
         <div class="brand">
           <div class="brand-title" onclick="returnToLobby()">🎰 VEGAS CASINO</div>
-          <span class="version-badge"><span class="live-dot"></span> v2.1 RABBI ROULETTE</span>
+          <span class="version-badge"><span class="live-dot"></span> v2.2 3D VITRINE</span>
         </div>
         <div class="nav-actions">
           <button class="btn btn-ghost btn-sm" id="layoutToggleBtn" onclick="toggleLayoutMode()">📱 Mobil</button>
@@ -1014,7 +1014,7 @@
       <section id="screen-lobby" class="screen active">
         <div class="hero-banner">
           <h2>✨ VEGAS PARTY CASINO ✨</h2>
-          <p>Komplettes Roulette-Brett mit Split/Corner-Feldern, Chip-Stacks & Rabbi-3D-Kugelwurf • Randy & Cartman</p>
+          <p>360° drehbare 3D-Vitrinen-Charaktere, Hoppity-Hop-Randy ohne Brille, Cartman & Rabbi Roulette</p>
         </div>
 
         <div class="panel-card">
@@ -1093,8 +1093,9 @@
         <div class="casino-felt" id="bjFelt">
           <div class="dealer-stage">
             <div class="dealer-top-flex">
-              <div class="dealer-canvas-box" id="bjDealerCanvas">
-                <span class="dealer-badge-name" id="bjDealerTag">RANDY MARSH</span>
+              <div class="vitrine-box" id="bjDealerCanvas" title="Ziehen zum 360°-Drehen">
+                <span class="vitrine-rotate-hint">360° ↻</span>
+                <span class="vitrine-badge-name" id="bjDealerTag">RANDY MARSH</span>
               </div>
               <div class="dealer-bubble">
                 <div class="dealer-bubble-head">
@@ -1109,7 +1110,7 @@
               </div>
             </div>
             <div class="quit-notice" id="bjQuitNotice">
-              🏀 RANDY IST BEI 100% RAGE AUF SEINEM GYMNASTIKBALL DAVONGESPRUNGEN & HAT GEKÜNDIGT! ERIC CARTMAN ÜBERNIMMT DEN TISCH!
+              🏀 HOPPITY HOP! RANDY IST BEI 100% RAGE AUF SEINEM RIESEN-HODENSACK DAVONGEHÜPFT & HAT GEKÜNDIGT! ERIC CARTMAN ÜBERNIMMT!
             </div>
           </div>
 
@@ -1133,10 +1134,11 @@
       <!-- ROULETTE -->
       <section id="screen-roulette" class="screen">
         <div class="casino-felt">
-          <!-- 3D Rabbi Character throwing the ball -->
+          <!-- 3D Rabbi Character throwing the ball in 360° vitrine -->
           <div class="rabbi-stage">
-            <div class="rabbi-canvas-box" id="rabbiDealerCanvas">
-              <span class="rabbi-tag">RABBI ROULETTE</span>
+            <div class="vitrine-box" id="rabbiDealerCanvas" title="Ziehen zum 360°-Drehen">
+              <span class="vitrine-rotate-hint">360° ↻</span>
+              <span class="vitrine-badge-name">RABBI ROULETTE</span>
             </div>
             <div class="dealer-bubble">
               <div class="dealer-bubble-head">
@@ -1186,8 +1188,9 @@
         <div class="casino-felt">
           <div class="dealer-stage">
             <div class="dealer-top-flex">
-              <div class="dealer-canvas-box" id="pokerDealerCanvas">
-                <span class="dealer-badge-name" id="pokerDealerTag">RANDY MARSH</span>
+              <div class="vitrine-box" id="pokerDealerCanvas" title="Ziehen zum 360°-Drehen">
+                <span class="vitrine-rotate-hint">360° ↻</span>
+                <span class="vitrine-badge-name" id="pokerDealerTag">RANDY MARSH</span>
               </div>
               <div class="dealer-bubble">
                 <div class="dealer-bubble-head">
@@ -1202,7 +1205,7 @@
               </div>
             </div>
             <div class="quit-notice" id="pokerQuitNotice">
-              🏀 RANDY IST BEI 100% RAGE AUF SEINEM GYMNASTIKBALL DAVONGESPRUNGEN & HAT GEKÜNDIGT! ERIC CARTMAN ÜBERNIMMT DEN TISCH!
+              🏀 HOPPITY HOP! RANDY IST BEI 100% RAGE AUF SEINEM RIESEN-HODENSACK DAVONGEHÜPFT & HAT GEKÜNDIGT! ERIC CARTMAN ÜBERNIMMT!
             </div>
           </div>
 
@@ -1235,7 +1238,7 @@
 
     let dealerRage = 10;
     let cartmanActive = false;
-    let randyBounceUntil = 0;
+    let randyHopUntil = 0;
     let activeDealers3D = {};
     let rabbi3D = null;
 
@@ -1269,10 +1272,10 @@
         setTimeout(() => this.tone(783.99, 'sine', 0.18, 0.09), 170);
       },
       rage() { this.tone(145, 'sawtooth', 0.24, 0.1); },
-      boingQuit() {
-        this.tone(180, 'sine', 0.18, 0.11);
-        setTimeout(() => this.tone(320, 'triangle', 0.18, 0.11), 110);
-        setTimeout(() => this.tone(130, 'sawtooth', 0.32, 0.11), 230);
+      hopQuit() {
+        this.tone(175, 'sine', 0.16, 0.11);
+        setTimeout(() => this.tone(290, 'triangle', 0.16, 0.11), 105);
+        setTimeout(() => this.tone(140, 'sawtooth', 0.3, 0.11), 215);
       }
     };
 
@@ -1382,7 +1385,70 @@
     }
 
     // ==========================================
-    // 3D DEALERS: RANDY -> 100% RAGE QUIT -> CARTMAN
+    // SHARED VITRINE PEDESTAL + 360° DRAG ROTATION
+    // ==========================================
+    function attachVitrineDrag(domEl, targetGroup, stateObj) {
+      let dragging = false;
+      let lastX = 0;
+      let lastY = 0;
+
+      function onDown(clientX, clientY) {
+        dragging = true;
+        stateObj.userInteracting = true;
+        lastX = clientX;
+        lastY = clientY;
+      }
+
+      function onMove(clientX, clientY) {
+        if (!dragging) return;
+        const dx = clientX - lastX;
+        const dy = clientY - lastY;
+        lastX = clientX;
+        lastY = clientY;
+        stateObj.rotY += dx * 0.022;
+        stateObj.rotX = Math.max(-0.42, Math.min(0.45, stateObj.rotX + dy * 0.012));
+        targetGroup.rotation.y = stateObj.rotY;
+        targetGroup.rotation.x = stateObj.rotX;
+      }
+
+      function onUp() {
+        if (!dragging) return;
+        dragging = false;
+        setTimeout(() => { stateObj.userInteracting = false; }, 1200);
+      }
+
+      domEl.addEventListener('mousedown', e => onDown(e.clientX, e.clientY));
+      window.addEventListener('mousemove', e => onMove(e.clientX, e.clientY));
+      window.addEventListener('mouseup', onUp);
+
+      domEl.addEventListener('touchstart', e => {
+        if (e.touches.length === 1) onDown(e.touches[0].clientX, e.touches[0].clientY);
+      }, { passive: true });
+      window.addEventListener('touchmove', e => {
+        if (dragging && e.touches.length === 1) onMove(e.touches[0].clientX, e.touches[0].clientY);
+      }, { passive: true });
+      window.addEventListener('touchend', onUp);
+    }
+
+    function addVitrinePedestal(scene, accentHex = 0x00f0ff) {
+      const base = new THREE.Mesh(
+        new THREE.CylinderGeometry(1.18, 1.28, 0.2, 32),
+        new THREE.MeshStandardMaterial({ color: 0x1b162d, roughness: 0.35, metalness: 0.75 })
+      );
+      base.position.set(0, -1.65, 0);
+      scene.add(base);
+
+      const glowRing = new THREE.Mesh(
+        new THREE.TorusGeometry(1.22, 0.032, 12, 36),
+        new THREE.MeshBasicMaterial({ color: accentHex })
+      );
+      glowRing.rotation.x = Math.PI / 2;
+      glowRing.position.set(0, -1.54, 0);
+      scene.add(glowRing);
+    }
+
+    // ==========================================
+    // 3D DEALERS: RANDY (NO GLASSES) -> HOPPITY HOP BALLS QUIT -> CARTMAN
     // ==========================================
     const RANDY_QUOTES = {
       calm: [
@@ -1397,8 +1463,8 @@
         "„AAAAARGH! ICH RASTE GLEICH AUS, IHR VERDAMMTEN IDIOTEN!“",
         "„SHAROOOOON! DIE SCHEISSKERLE MACHEN MICH FERTIG!“"
       ],
-      quitBall: [
-        "„BOING! BOING! FICKT EUCH ALLE, ICH KÜNDE! DER GYMNASTIKBALL TRÄGT MICH HIER RAUS!“"
+      hopQuit: [
+        "„IT'S LIKE A HOPPITY HOP! FICKT EUCH ALLE, ICH KÜNDE AUF MEINEN RIESEN-Eiern!“"
       ],
       dealerWin: [
         "„HAHAHA! BOOM! Randy Marsh rasiert euch Wichser komplett ab! Oh yeah!“"
@@ -1406,7 +1472,7 @@
     };
 
     const CARTMAN_QUOTES = [
-      "„Respektiert meine verdammte Dealer-Autorität, ihr Scheißkerle! Randy ist auf dem Ball abgehauen – ich übernehme jetzt!“",
+      "„Respektiert meine verdammte Dealer-Autorität, ihr Scheißkerle! Randy hüpft auf seinen Eiern davon – ich übernehme jetzt!“",
       "„Screw you guys, ich bin der Boss an diesem Tisch, ihr dummen Arschlöcher!“"
     ];
 
@@ -1453,15 +1519,15 @@
       dealerRage = Math.max(0, Math.min(100, dealerRage + delta));
       if (dealerRage >= 100) {
         dealerRage = 100;
-        randyBounceUntil = Date.now() + 1800;
-        AudioFX.boingQuit();
-        syncDealerStageUI(RANDY_QUOTES.quitBall[0]);
+        randyHopUntil = Date.now() + 2100;
+        AudioFX.hopQuit();
+        syncDealerStageUI(RANDY_QUOTES.hopQuit[0]);
         setTimeout(() => {
           cartmanActive = true;
           dealerRage = 25;
           AudioFX.win();
-          syncDealerStageUI("„Respektiert meine verdammte Dealer-Autorität, ihr Scheißkerle! Randy hat gekündigt – Eric Cartman ist jetzt euer Dealer!“");
-        }, 1650);
+          syncDealerStageUI("„Respektiert meine verdammte Dealer-Autorität, ihr Scheißkerle! Randy ist auf seinen Eiern abgehüpft – Eric Cartman ist jetzt euer Dealer!“");
+        }, 1950);
         return;
       }
       if (delta > 0 && dealerRage >= 60) AudioFX.rage();
@@ -1476,118 +1542,145 @@
         return;
       }
 
-      const width = container.clientWidth || 112;
-      const height = container.clientHeight || 118;
-      const scene = new THREE.Scene();
-      const camera = new THREE.PerspectiveCamera(44, width / height, 0.1, 100);
-      camera.position.set(0, 0.2, 4.6);
+      const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+      const width = container.clientWidth || 126;
+      const height = container.clientHeight || 136;
 
-      const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+      const scene = new THREE.Scene();
+      const camera = new THREE.PerspectiveCamera(40, width / height, 0.1, 100);
+      camera.position.set(0, 0.15, 4.9);
+
+      const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
+      renderer.setPixelRatio(dpr);
       renderer.setSize(width, height);
+      renderer.outputEncoding = THREE.sRGBEncoding;
       container.insertBefore(renderer.domElement, container.firstChild);
 
-      scene.add(new THREE.AmbientLight(0xffffff, 0.92));
-      const dir = new THREE.DirectionalLight(0xffffff, 0.65);
-      dir.position.set(2, 4, 5);
-      scene.add(dir);
+      scene.add(new THREE.AmbientLight(0xffffff, 1.0));
+      const keyLight = new THREE.DirectionalLight(0xfff8e7, 0.85);
+      keyLight.position.set(2.5, 4.5, 5);
+      const rimLight = new THREE.DirectionalLight(0x00f0ff, 0.35);
+      rimLight.position.set(-3, 2, -2);
+      scene.add(keyLight, rimLight);
 
-      const rootGroup = new THREE.Group();
-      scene.add(rootGroup);
+      addVitrinePedestal(scene, 0xffd700);
 
-      const exerciseBall = new THREE.Mesh(
-        new THREE.SphereGeometry(0.95, 24, 24),
-        new THREE.MeshLambertMaterial({ color: 0x3b82f6 })
-      );
-      exerciseBall.position.set(0, -1.25, 0);
-      exerciseBall.visible = false;
-      rootGroup.add(exerciseBall);
+      // Rotatable 360° turntable group
+      const turntableGroup = new THREE.Group();
+      scene.add(turntableGroup);
+      const rotState = { rotY: 0, rotX: 0, userInteracting: false };
+      attachVitrineDrag(container, turntableGroup, rotState);
+
+      // Hoppity-Hop giant scrotum prop (replaces exercise ball)
+      const hopBallsGroup = new THREE.Group();
+      hopBallsGroup.position.set(0, -1.05, 0.05);
+      hopBallsGroup.visible = false;
+      const ballSkinMat = new THREE.MeshStandardMaterial({ color: 0xf4caa9, roughness: 0.72 });
+      const leftNut = new THREE.Mesh(new THREE.SphereGeometry(0.58, 24, 24), ballSkinMat);
+      leftNut.scale.set(0.95, 1.05, 0.92);
+      leftNut.position.set(-0.34, 0, 0);
+      const rightNut = new THREE.Mesh(new THREE.SphereGeometry(0.58, 24, 24), ballSkinMat);
+      rightNut.scale.set(0.95, 1.05, 0.92);
+      rightNut.position.set(0.34, 0, 0);
+      const scrotumSac = new THREE.Mesh(new THREE.SphereGeometry(0.84, 24, 24), ballSkinMat);
+      scrotumSac.scale.set(1.08, 0.86, 0.88);
+      scrotumSac.position.set(0, -0.18, 0);
+      hopBallsGroup.add(leftNut, rightNut, scrotumSac);
+      turntableGroup.add(hopBallsGroup);
 
       const charGroup = new THREE.Group();
-      rootGroup.add(charGroup);
+      turntableGroup.add(charGroup);
 
       let headGroup, mouth, leftHand, rightHand, leftBrow, rightBrow, skinMat;
 
       function buildCharacter(mode) {
         while (charGroup.children.length > 0) charGroup.remove(charGroup.children[0]);
-        exerciseBall.visible = false;
+        hopBallsGroup.visible = false;
 
         const isCartman = mode === 'cartman';
         const skinColor = isCartman ? 0xf8d2b8 : 0xf7cbb0;
-        skinMat = new THREE.MeshLambertMaterial({ color: skinColor });
+        skinMat = new THREE.MeshStandardMaterial({ color: skinColor, roughness: 0.65 });
 
+        // Torso (Randy: teal shirt; Cartman: red jacket + yellow trim)
         const torso = new THREE.Mesh(
-          new THREE.CylinderGeometry(isCartman ? 0.85 : 0.64, isCartman ? 0.98 : 0.8, isCartman ? 1.2 : 1.25, 22),
-          new THREE.MeshLambertMaterial({ color: isCartman ? 0xd92626 : 0x2b7a78 })
+          new THREE.CylinderGeometry(isCartman ? 0.82 : 0.62, isCartman ? 0.94 : 0.76, isCartman ? 1.05 : 1.15, 28),
+          new THREE.MeshStandardMaterial({ color: isCartman ? 0xd92626 : 0x229996, roughness: 0.65 })
         );
-        torso.position.y = -0.95;
+        torso.position.y = -0.82;
         charGroup.add(torso);
 
+        if (isCartman) {
+          const yellowHem = new THREE.Mesh(
+            new THREE.CylinderGeometry(0.95, 0.96, 0.14, 28),
+            new THREE.MeshStandardMaterial({ color: 0xffd700, roughness: 0.5 })
+          );
+          yellowHem.position.y = -1.28;
+          charGroup.add(yellowHem);
+        }
+
+        // Head
         headGroup = new THREE.Group();
-        headGroup.position.set(0, 0.35, 0);
+        headGroup.position.set(0, 0.36, 0);
         charGroup.add(headGroup);
 
-        const headMesh = new THREE.Mesh(new THREE.SphereGeometry(0.74, 24, 24), skinMat);
-        headMesh.scale.set(isCartman ? 1.08 : 0.94, isCartman ? 0.98 : 1.06, 0.82);
+        const headMesh = new THREE.Mesh(new THREE.SphereGeometry(0.72, 28, 28), skinMat);
+        headMesh.scale.set(isCartman ? 1.08 : 0.95, isCartman ? 0.98 : 1.05, 0.84);
         headGroup.add(headMesh);
 
         if (isCartman) {
-          const capMat = new THREE.MeshLambertMaterial({ color: 0x00b4d8 });
-          const brimMat = new THREE.MeshLambertMaterial({ color: 0xffd700 });
-          const cap = new THREE.Mesh(new THREE.SphereGeometry(0.77, 24, 16, 0, Math.PI * 2, 0, Math.PI * 0.54), capMat);
-          cap.scale.set(1.09, 1.02, 0.85);
+          const capMat = new THREE.MeshStandardMaterial({ color: 0x00b4d8, roughness: 0.55 });
+          const brimMat = new THREE.MeshStandardMaterial({ color: 0xffd700, roughness: 0.5 });
+          const cap = new THREE.Mesh(new THREE.SphereGeometry(0.75, 28, 18, 0, Math.PI * 2, 0, Math.PI * 0.54), capMat);
+          cap.scale.set(1.09, 1.02, 0.86);
           cap.position.y = 0.08;
-          const brim = new THREE.Mesh(new THREE.CylinderGeometry(0.79, 0.79, 0.14, 24), brimMat);
-          brim.scale.set(1.09, 1, 0.85);
+          const brim = new THREE.Mesh(new THREE.CylinderGeometry(0.77, 0.77, 0.14, 28), brimMat);
+          brim.scale.set(1.09, 1, 0.86);
           brim.position.y = 0.25;
-          const pom = new THREE.Mesh(new THREE.SphereGeometry(0.14, 12, 12), brimMat);
+          const pom = new THREE.Mesh(new THREE.SphereGeometry(0.14, 16, 16), brimMat);
           pom.position.y = 0.84;
           headGroup.add(cap, brim, pom);
         } else {
-          const hairMat = new THREE.MeshLambertMaterial({ color: 0x2b1b12 });
-          const hair = new THREE.Mesh(new THREE.SphereGeometry(0.77, 22, 14, 0, Math.PI * 2, 0, Math.PI * 0.5), hairMat);
-          hair.scale.set(0.95, 1.04, 0.83);
+          // Randy Marsh WITHOUT glasses (clean unobstructed eyes per request)
+          const hairMat = new THREE.MeshStandardMaterial({ color: 0x24160f, roughness: 0.8 });
+          const hair = new THREE.Mesh(new THREE.SphereGeometry(0.75, 26, 16, 0, Math.PI * 2, 0, Math.PI * 0.52), hairMat);
+          hair.scale.set(0.96, 1.05, 0.85);
           hair.position.set(0, 0.06, -0.02);
-          const visor = new THREE.Mesh(
-            new THREE.CylinderGeometry(0.84, 0.92, 0.04, 22, 1, false, -Math.PI * 0.35, Math.PI * 0.7),
-            new THREE.MeshLambertMaterial({ color: 0x16a34a })
-          );
-          visor.position.set(0, 0.32, 0.26);
-          visor.rotation.x = 0.22;
-          const stache = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.11, 0.12), hairMat);
-          stache.position.set(0, -0.13, 0.65);
-          headGroup.add(hair, visor, stache);
+
+          const stache = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.12, 0.12), hairMat);
+          stache.position.set(0, -0.14, 0.66);
+          headGroup.add(hair, stache);
         }
 
         const eyeWhite = new THREE.MeshBasicMaterial({ color: 0xffffff });
         const pupilMat = new THREE.MeshBasicMaterial({ color: 0x111111 });
         const browMat = new THREE.MeshBasicMaterial({ color: 0x1e140d });
 
-        const lEye = new THREE.Mesh(new THREE.SphereGeometry(0.17, 14, 14), eyeWhite);
-        lEye.scale.set(0.82, 1.08, 0.38);
-        lEye.position.set(-0.2, 0.1, 0.6);
-        const rEye = new THREE.Mesh(new THREE.SphereGeometry(0.17, 14, 14), eyeWhite);
-        rEye.scale.set(0.82, 1.08, 0.38);
-        rEye.position.set(0.2, 0.1, 0.6);
+        const lEye = new THREE.Mesh(new THREE.SphereGeometry(0.165, 18, 18), eyeWhite);
+        lEye.scale.set(0.84, 1.08, 0.38);
+        lEye.position.set(-0.2, 0.11, 0.62);
+        const rEye = new THREE.Mesh(new THREE.SphereGeometry(0.165, 18, 18), eyeWhite);
+        rEye.scale.set(0.84, 1.08, 0.38);
+        rEye.position.set(0.2, 0.11, 0.62);
 
-        const lPup = new THREE.Mesh(new THREE.SphereGeometry(0.055, 10, 10), pupilMat);
-        lPup.position.set(-0.18, 0.1, 0.68);
-        const rPup = new THREE.Mesh(new THREE.SphereGeometry(0.055, 10, 10), pupilMat);
-        rPup.position.set(0.18, 0.1, 0.68);
+        const lPup = new THREE.Mesh(new THREE.SphereGeometry(0.056, 12, 12), pupilMat);
+        lPup.position.set(-0.18, 0.11, 0.7);
+        const rPup = new THREE.Mesh(new THREE.SphereGeometry(0.056, 12, 12), pupilMat);
+        rPup.position.set(0.18, 0.11, 0.7);
 
         leftBrow = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.05, 0.06), browMat);
-        leftBrow.position.set(-0.21, 0.26, 0.64);
+        leftBrow.position.set(-0.21, 0.27, 0.66);
         rightBrow = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.05, 0.06), browMat);
-        rightBrow.position.set(0.21, 0.26, 0.64);
+        rightBrow.position.set(0.21, 0.27, 0.66);
 
         mouth = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.09, 0.08), new THREE.MeshBasicMaterial({ color: 0x3a0808 }));
-        mouth.position.set(0, -0.28, 0.63);
+        mouth.position.set(0, -0.29, 0.65);
         headGroup.add(lEye, rEye, lPup, rPup, leftBrow, rightBrow, mouth);
 
-        const handMat = new THREE.MeshLambertMaterial({ color: skinColor });
-        leftHand = new THREE.Mesh(new THREE.SphereGeometry(0.19, 14, 14), handMat);
-        leftHand.position.set(-0.92, -0.78, 0.42);
-        rightHand = new THREE.Mesh(new THREE.SphereGeometry(0.19, 14, 14), handMat);
-        rightHand.position.set(0.92, -0.78, 0.42);
+        const handMat = new THREE.MeshStandardMaterial({ color: skinColor, roughness: 0.65 });
+        leftHand = new THREE.Mesh(new THREE.SphereGeometry(0.18, 16, 16), handMat);
+        leftHand.position.set(-0.88, -0.74, 0.44);
+        rightHand = new THREE.Mesh(new THREE.SphereGeometry(0.18, 16, 16), handMat);
+        rightHand.position.set(0.88, -0.74, 0.44);
         charGroup.add(leftHand, rightHand);
       }
 
@@ -1599,22 +1692,29 @@
         requestAnimationFrame(animate);
         t += 0.06;
 
-        const isBouncingQuit = !cartmanActive && Date.now() < randyBounceUntil;
-        if (isBouncingQuit) {
-          exerciseBall.visible = true;
-          const bounceY = Math.abs(Math.sin(t * 5.5)) * 0.55;
-          exerciseBall.position.y = -1.25 + bounceY * 0.5;
-          charGroup.position.y = bounceY;
-          charGroup.position.x = Math.sin(t * 3.2) * 0.35;
-          charGroup.rotation.z = Math.sin(t * 3.2) * 0.14;
-          skinMat.color.setRGB(0.98, 0.32, 0.24);
+        // Gentle idle sway when not being dragged by user
+        if (!rotState.userInteracting) {
+          rotState.rotY = Math.sin(t * 0.45) * 0.26;
+          turntableGroup.rotation.y = rotState.rotY;
+        }
+
+        const isHoppingQuit = !cartmanActive && Date.now() < randyHopUntil;
+        if (isHoppingQuit) {
+          hopBallsGroup.visible = true;
+          const hopY = Math.abs(Math.sin(t * 6.5)) * 0.58;
+          hopBallsGroup.position.y = -0.95 + hopY * 0.45;
+          hopBallsGroup.scale.set(1 + hopY * 0.08, 1 - hopY * 0.06, 1);
+          charGroup.position.y = hopY;
+          charGroup.position.x = Math.sin(t * 3.4) * 0.28;
+          charGroup.rotation.z = Math.sin(t * 3.4) * 0.14;
+          skinMat.color.setRGB(0.98, 0.34, 0.25);
         } else {
-          exerciseBall.visible = false;
+          hopBallsGroup.visible = false;
           charGroup.position.y = 0;
           charGroup.rotation.z = 0;
           const rageFactor = dealerRage / 100;
           if (!cartmanActive && skinMat) {
-            skinMat.color.setRGB(0.97, 0.8 - rageFactor * 0.44, 0.69 - rageFactor * 0.46);
+            skinMat.color.setRGB(0.97, 0.8 - rageFactor * 0.42, 0.69 - rageFactor * 0.45);
           }
           charGroup.position.x = rageFactor > 0.4 ? Math.sin(t * 7) * 0.05 * rageFactor : 0;
           if (leftBrow && rightBrow) {
@@ -1623,11 +1723,11 @@
           }
         }
 
-        const talking = Date.now() < talkUntil || isBouncingQuit;
+        const talking = Date.now() < talkUntil || isHoppingQuit;
         if (mouth) mouth.scale.y = talking ? 1 + Math.abs(Math.sin(t * 4.5)) * 2.1 : 0.45;
         if (leftHand && rightHand) {
-          leftHand.position.y = -0.78 + Math.sin(t * 3.2) * (talking ? 0.18 : 0.05);
-          rightHand.position.y = -0.78 + Math.cos(t * 3.2) * (talking ? 0.18 : 0.05);
+          leftHand.position.y = -0.74 + Math.sin(t * 3.2) * (talking ? 0.18 : 0.05);
+          rightHand.position.y = -0.74 + Math.cos(t * 3.2) * (talking ? 0.18 : 0.05);
         }
 
         renderer.render(scene, camera);
@@ -1641,101 +1741,110 @@
     }
 
     // ==========================================
-    // 3D RABBI SOUTH-PARK CHARACTER THROWING BALL
+    // 3D RABBI SOUTH-PARK CHARACTER IN 360° VITRINE
     // ==========================================
     function initRabbi3D(containerId) {
       const container = document.getElementById(containerId);
       if (!container || typeof THREE === 'undefined' || rabbi3D) return;
 
-      const width = container.clientWidth || 118;
-      const height = container.clientHeight || 118;
-      const scene = new THREE.Scene();
-      const camera = new THREE.PerspectiveCamera(44, width / height, 0.1, 100);
-      camera.position.set(0, 0.25, 4.7);
+      const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+      const width = container.clientWidth || 126;
+      const height = container.clientHeight || 136;
 
-      const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+      const scene = new THREE.Scene();
+      const camera = new THREE.PerspectiveCamera(40, width / height, 0.1, 100);
+      camera.position.set(0, 0.2, 4.9);
+
+      const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
+      renderer.setPixelRatio(dpr);
       renderer.setSize(width, height);
+      renderer.outputEncoding = THREE.sRGBEncoding;
       container.insertBefore(renderer.domElement, container.firstChild);
 
-      scene.add(new THREE.AmbientLight(0xffffff, 0.94));
-      const dir = new THREE.DirectionalLight(0xffffff, 0.65);
-      dir.position.set(2, 4, 5);
-      scene.add(dir);
+      scene.add(new THREE.AmbientLight(0xffffff, 1.0));
+      const keyLight = new THREE.DirectionalLight(0xfff8e7, 0.85);
+      keyLight.position.set(2.5, 4.5, 5);
+      scene.add(keyLight);
+
+      addVitrinePedestal(scene, 0x00f0ff);
+
+      const turntableGroup = new THREE.Group();
+      scene.add(turntableGroup);
+      const rotState = { rotY: 0, rotX: 0, userInteracting: false };
+      attachVitrineDrag(container, turntableGroup, rotState);
 
       const rabbiGroup = new THREE.Group();
-      scene.add(rabbiGroup);
+      turntableGroup.add(rabbiGroup);
 
-      // Black Rabbi coat/robe
+      // Black Rabbi robe + white Tallit prayer shawl
       const robe = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.66, 0.92, 1.35, 22),
-        new THREE.MeshLambertMaterial({ color: 0x13131a })
+        new THREE.CylinderGeometry(0.64, 0.88, 1.25, 28),
+        new THREE.MeshStandardMaterial({ color: 0x13131a, roughness: 0.7 })
       );
-      robe.position.y = -0.95;
+      robe.position.y = -0.88;
       rabbiGroup.add(robe);
 
-      // Tallit prayer shawl stripes
       const shawl = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.7, 0.78, 0.45, 22),
-        new THREE.MeshLambertMaterial({ color: 0xf8fafc })
+        new THREE.CylinderGeometry(0.68, 0.75, 0.42, 28),
+        new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.6 })
       );
-      shawl.position.y = -0.58;
+      shawl.position.y = -0.54;
       rabbiGroup.add(shawl);
 
       // Head + Yarmulke + Payot curls + Beard
       const headGroup = new THREE.Group();
-      headGroup.position.set(0, 0.35, 0);
+      headGroup.position.set(0, 0.36, 0);
       rabbiGroup.add(headGroup);
 
-      const skinMat = new THREE.MeshLambertMaterial({ color: 0xf6c9ae });
-      const head = new THREE.Mesh(new THREE.SphereGeometry(0.72, 24, 24), skinMat);
+      const skinMat = new THREE.MeshStandardMaterial({ color: 0xf6c9ae, roughness: 0.65 });
+      const head = new THREE.Mesh(new THREE.SphereGeometry(0.7, 28, 28), skinMat);
       head.scale.set(0.96, 1.04, 0.84);
       headGroup.add(head);
 
       const yarmulke = new THREE.Mesh(
-        new THREE.SphereGeometry(0.42, 18, 12, 0, Math.PI * 2, 0, Math.PI * 0.45),
-        new THREE.MeshLambertMaterial({ color: 0x111118 })
+        new THREE.SphereGeometry(0.41, 20, 14, 0, Math.PI * 2, 0, Math.PI * 0.45),
+        new THREE.MeshStandardMaterial({ color: 0x111118, roughness: 0.7 })
       );
-      yarmulke.position.set(0, 0.62, 0.05);
+      yarmulke.position.set(0, 0.61, 0.05);
       headGroup.add(yarmulke);
 
-      const curlMat = new THREE.MeshLambertMaterial({ color: 0x241811 });
-      const leftCurl = new THREE.Mesh(new THREE.TorusGeometry(0.11, 0.04, 8, 14), curlMat);
-      leftCurl.position.set(-0.68, -0.05, 0.25);
-      const rightCurl = new THREE.Mesh(new THREE.TorusGeometry(0.11, 0.04, 8, 14), curlMat);
-      rightCurl.position.set(0.68, -0.05, 0.25);
-      const beard = new THREE.Mesh(new THREE.ConeGeometry(0.44, 0.55, 16), curlMat);
+      const curlMat = new THREE.MeshStandardMaterial({ color: 0x241811, roughness: 0.8 });
+      const leftCurl = new THREE.Mesh(new THREE.TorusGeometry(0.11, 0.04, 10, 16), curlMat);
+      leftCurl.position.set(-0.67, -0.05, 0.25);
+      const rightCurl = new THREE.Mesh(new THREE.TorusGeometry(0.11, 0.04, 10, 16), curlMat);
+      rightCurl.position.set(0.67, -0.05, 0.25);
+      const beard = new THREE.Mesh(new THREE.ConeGeometry(0.42, 0.52, 20), curlMat);
       beard.rotation.x = Math.PI;
-      beard.position.set(0, -0.56, 0.38);
+      beard.position.set(0, -0.55, 0.38);
       headGroup.add(leftCurl, rightCurl, beard);
 
       const eyeWhite = new THREE.MeshBasicMaterial({ color: 0xffffff });
       const pupilMat = new THREE.MeshBasicMaterial({ color: 0x111111 });
-      const lEye = new THREE.Mesh(new THREE.SphereGeometry(0.16, 14, 14), eyeWhite);
+      const lEye = new THREE.Mesh(new THREE.SphereGeometry(0.16, 18, 18), eyeWhite);
       lEye.scale.set(0.82, 1.05, 0.35);
       lEye.position.set(-0.2, 0.12, 0.62);
-      const rEye = new THREE.Mesh(new THREE.SphereGeometry(0.16, 14, 14), eyeWhite);
+      const rEye = new THREE.Mesh(new THREE.SphereGeometry(0.16, 18, 18), eyeWhite);
       rEye.scale.set(0.82, 1.05, 0.35);
       rEye.position.set(0.2, 0.12, 0.62);
-      const lPup = new THREE.Mesh(new THREE.SphereGeometry(0.055, 10, 10), pupilMat);
+      const lPup = new THREE.Mesh(new THREE.SphereGeometry(0.055, 12, 12), pupilMat);
       lPup.position.set(-0.18, 0.12, 0.7);
-      const rPup = new THREE.Mesh(new THREE.SphereGeometry(0.055, 10, 10), pupilMat);
+      const rPup = new THREE.Mesh(new THREE.SphereGeometry(0.055, 12, 12), pupilMat);
       rPup.position.set(0.18, 0.12, 0.7);
 
       const mouth = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.08, 0.07), new THREE.MeshBasicMaterial({ color: 0x3b0909 }));
       mouth.position.set(0, -0.22, 0.65);
       headGroup.add(lEye, rEye, lPup, rPup, mouth);
 
-      const rightArm = new THREE.Mesh(new THREE.SphereGeometry(0.18, 14, 14), skinMat);
-      rightArm.position.set(0.88, -0.65, 0.45);
+      const rightArm = new THREE.Mesh(new THREE.SphereGeometry(0.18, 16, 16), skinMat);
+      rightArm.position.set(0.85, -0.62, 0.45);
       rabbiGroup.add(rightArm);
 
-      // Thrown ivory ball
       const thrownBall = new THREE.Mesh(
-        new THREE.SphereGeometry(0.14, 16, 16),
-        new THREE.MeshLambertMaterial({ color: 0xffffff, emissive: 0xfff3b0, emissiveIntensity: 0.35 })
+        new THREE.SphereGeometry(0.14, 18, 18),
+        new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xfff3b0, emissiveIntensity: 0.35 })
       );
       thrownBall.visible = false;
-      scene.add(thrownBall);
+      turntableGroup.add(thrownBall);
 
       let throwStart = 0;
       let throwDuration = 1400;
@@ -1745,25 +1854,30 @@
         requestAnimationFrame(animate);
         t += 0.06;
 
+        if (!rotState.userInteracting) {
+          rotState.rotY = Math.sin(t * 0.45) * 0.24;
+          turntableGroup.rotation.y = rotState.rotY;
+        }
+
         const now = Date.now();
         const isThrowing = now - throwStart < throwDuration;
         if (isThrowing) {
           const p = (now - throwStart) / throwDuration;
           thrownBall.visible = true;
           thrownBall.position.set(
-            0.85 + Math.sin(p * Math.PI) * 1.15,
-            -0.45 + Math.sin(p * Math.PI) * 1.25 - p * 0.3,
-            0.5 + Math.sin(p * Math.PI) * 0.8
+            0.85 + Math.sin(p * Math.PI) * 1.05,
+            -0.42 + Math.sin(p * Math.PI) * 1.15 - p * 0.25,
+            0.5 + Math.sin(p * Math.PI) * 0.75
           );
-          rightArm.position.y = -0.35 - Math.sin(p * Math.PI) * 0.45;
+          rightArm.position.y = -0.35 - Math.sin(p * Math.PI) * 0.42;
           mouth.scale.y = 1.8;
         } else {
           thrownBall.visible = false;
-          rightArm.position.y = -0.65 + Math.sin(t * 2.6) * 0.06;
+          rightArm.position.y = -0.62 + Math.sin(t * 2.6) * 0.06;
           mouth.scale.y = 0.55;
         }
 
-        rabbiGroup.position.y = Math.sin(t * 2.2) * 0.04;
+        rabbiGroup.position.y = Math.sin(t * 2.2) * 0.035;
         renderer.render(scene, camera);
       }
 
@@ -2158,8 +2272,7 @@
     }
 
     // ==========================================
-    // 3. RABBI ROULETTE: FULL 0-36 BOARD + BETWEEN/CORNER BETS
-    // + CHIP STACKS WITH COUNTER ANIMATION + FLUID WHEEL & BALL
+    // 3. RABBI ROULETTE
     // ==========================================
     const WHEEL_ORDER = [
       0, 32, 15, 19, 4, 21, 2, 25, 17, 34, 6, 27, 13, 36, 11, 30, 8, 23, 10,
@@ -2167,14 +2280,13 @@
     ];
     const RED_NUMS = new Set([1,3,5,7,9,12,14,16,18,19,21,23,25,27,30,32,34,36]);
 
-    // Standard European table rows: top=3,6..36; mid=2,5..35; bot=1,4..34
     const ROW_TOPS = [3, 6, 9, 12, 15, 18, 21, 24, 27, 30, 33, 36];
     const ROW_MIDS = [2, 5, 8, 11, 14, 17, 20, 23, 26, 29, 32, 35];
     const ROW_BOTS = [1, 4, 7, 10, 13, 16, 19, 22, 25, 28, 31, 34];
 
     let rPlayerIdx = 0;
     let rChipDenom = 50;
-    let rStacks = {}; // key -> { key, label, numbers: [], mult, totalAmount, chipCount, lastPop: bool }
+    let rStacks = {};
     let wheelAngle = 0;
     let ballAngle = 0;
     let ballRadiusRatio = 0.86;
@@ -2220,7 +2332,6 @@
       const matrix = document.getElementById('rouletteMatrix');
       matrix.innerHTML = '';
 
-      // Zero cell spanning all 3 rows
       const zeroEl = document.createElement('div');
       zeroEl.className = `r-cell zero-cell ${lastWinningNum === 0 ? 'winning-highlight' : ''}`;
       zeroEl.textContent = '0';
@@ -2228,7 +2339,6 @@
       appendStackBadge(zeroEl, 'num_0');
       matrix.appendChild(zeroEl);
 
-      // 3 rows x 12 columns
       const rows = [ROW_TOPS, ROW_MIDS, ROW_BOTS];
       rows.forEach((rowArr, rIdx) => {
         rowArr.forEach((num, cIdx) => {
@@ -2242,13 +2352,11 @@
           };
           appendStackBadge(cell, `num_${num}`);
 
-          // Horizontal split with right neighbor (column cIdx + 1)
           if (cIdx < 11) {
             const rightNum = rowArr[cIdx + 1];
             const hKey = `split_${Math.min(num, rightNum)}_${Math.max(num, rightNum)}`;
             const hZone = document.createElement('div');
             hZone.className = `split-h-zone ${rStacks[hKey] ? 'has-stack' : ''}`;
-            hZone.title = `Split ${num} / ${rightNum} (18x)`;
             hZone.onclick = (e) => {
               e.stopPropagation();
               addRouletteChip(hKey, `Split ${num}/${rightNum}`, [num, rightNum], 18);
@@ -2257,13 +2365,11 @@
             cell.appendChild(hZone);
           }
 
-          // Vertical split with cell below (row rIdx + 1)
           if (rIdx < 2) {
             const belowNum = rows[rIdx + 1][cIdx];
             const vKey = `split_${Math.min(num, belowNum)}_${Math.max(num, belowNum)}`;
             const vZone = document.createElement('div');
             vZone.className = `split-v-zone ${rStacks[vKey] ? 'has-stack' : ''}`;
-            vZone.title = `Split ${num} / ${belowNum} (18x)`;
             vZone.onclick = (e) => {
               e.stopPropagation();
               addRouletteChip(vKey, `Split ${num}/${belowNum}`, [num, belowNum], 18);
@@ -2272,7 +2378,6 @@
             cell.appendChild(vZone);
           }
 
-          // 4-number Corner bet (between row rIdx/rIdx+1 and col cIdx/cIdx+1)
           if (rIdx < 2 && cIdx < 11) {
             const n2 = rowArr[cIdx + 1];
             const n3 = rows[rIdx + 1][cIdx];
@@ -2281,7 +2386,6 @@
             const cKey = `corner_${cornerNums.join('_')}`;
             const cZone = document.createElement('div');
             cZone.className = `corner-zone ${rStacks[cKey] ? 'has-stack' : ''}`;
-            cZone.title = `Ecke ${cornerNums.join('/')} (9x)`;
             cZone.onclick = (e) => {
               e.stopPropagation();
               addRouletteChip(cKey, `Ecke ${cornerNums.join('/')}`, cornerNums, 9);
@@ -2335,15 +2439,7 @@
 
       p.chips -= amt;
       if (!rStacks[key]) {
-        rStacks[key] = {
-          key,
-          label,
-          numbers,
-          mult,
-          totalAmount: 0,
-          chipCount: 0,
-          lastPop: false
-        };
+        rStacks[key] = { key, label, numbers, mult, totalAmount: 0, chipCount: 0, lastPop: false };
       }
       Object.values(rStacks).forEach(s => s.lastPop = false);
       rStacks[key].totalAmount += amt;
@@ -2357,10 +2453,9 @@
       renderRouletteOutside();
       updateStackReadout();
 
-      const summary = Object.values(rStacks)
+      document.getElementById('rouletteBetsSummary').textContent = Object.values(rStacks)
         .map(s => `${s.label}: ${s.chipCount} Chip${s.chipCount > 1 ? 's' : ''} (${s.totalAmount}$)`)
         .join(' | ');
-      document.getElementById('rouletteBetsSummary').textContent = summary;
     }
 
     function updateStackReadout() {
@@ -2399,11 +2494,8 @@
 
     function clearRouletteBets() {
       if (isSpinningRoulette) return;
-      // Refund total staked chips to players evenly/back to active player if single
       const totalRefund = Object.values(rStacks).reduce((sum, s) => sum + s.totalAmount, 0);
-      if (totalRefund > 0) {
-        players[rPlayerIdx].chips += totalRefund;
-      }
+      if (totalRefund > 0) players[rPlayerIdx].chips += totalRefund;
       rStacks = {};
       updateScoreboard(rPlayerIdx);
       renderRouletteControls();
@@ -2413,7 +2505,6 @@
       document.getElementById('rouletteBetsSummary').textContent = 'Alle Chips zurückgenommen.';
     }
 
-    // Fluid Canvas Wheel + Ball Renderer
     function drawRouletteWheelFrame() {
       const canvas = document.getElementById('rouletteWheelCanvas');
       if (!canvas) return;
@@ -2430,7 +2521,6 @@
 
       ctx.clearRect(0, 0, w, h);
 
-      // Mahogany rim
       ctx.beginPath();
       ctx.arc(cx, cy, outerR, 0, Math.PI * 2);
       ctx.fillStyle = '#4a230b';
@@ -2439,7 +2529,6 @@
       ctx.strokeStyle = '#ffd700';
       ctx.stroke();
 
-      // Pockets
       for (let i = 0; i < n; i++) {
         const num = WHEEL_ORDER[i];
         const a0 = wheelAngle + i * slice - slice / 2;
@@ -2454,7 +2543,6 @@
         ctx.strokeStyle = 'rgba(255,215,0,0.45)';
         ctx.stroke();
 
-        // Number label
         const midA = a0 + slice / 2;
         ctx.save();
         ctx.translate(cx + Math.cos(midA) * (pocketR * 0.8), cy + Math.sin(midA) * (pocketR * 0.8));
@@ -2467,7 +2555,6 @@
         ctx.restore();
       }
 
-      // Inner turret
       ctx.beginPath();
       ctx.arc(cx, cy, innerR, 0, Math.PI * 2);
       ctx.fillStyle = '#150d26';
@@ -2482,7 +2569,6 @@
       ctx.textBaseline = 'middle';
       ctx.fillText(lastWinningNum !== null ? String(lastWinningNum) : '✡️', cx, cy);
 
-      // Rolling ivory ball
       const bDist = outerR * ballRadiusRatio;
       const bx = cx + Math.cos(ballAngle) * bDist;
       const by = cy + Math.sin(ballAngle) * bDist;
@@ -2515,11 +2601,7 @@
 
       const startWheel = wheelAngle;
       const targetWheel = startWheel + Math.PI * 2 * 6 + Math.random() * 1.4;
-
-      // Top pointer corresponds to -Math.PI / 2 in canvas coordinates
-      const pointerAngle = -Math.PI / 2;
       const pocketWorldAngleAtEnd = targetWheel + winIdx * slice;
-      // Ball lands inside winIdx pocket at end of spin
       const startBall = ballAngle;
       const targetBall = pocketWorldAngleAtEnd - Math.PI * 2 * 9;
 
@@ -2528,11 +2610,9 @@
 
       function tick(now) {
         const rawT = Math.min(1, (now - t0) / duration);
-        // Smooth ease-out cubic
         const ease = 1 - Math.pow(1 - rawT, 3);
         wheelAngle = startWheel + (targetWheel - startWheel) * ease;
         ballAngle = startBall + (targetBall - startBall) * ease;
-        // Ball spirals inward from outer track (0.88) into pocket ring (0.73)
         ballRadiusRatio = 0.88 - 0.15 * Math.pow(rawT, 1.5);
 
         if (Math.random() < 0.25) AudioFX.chipClack(920 - rawT * 260);
@@ -2541,12 +2621,11 @@
         if (rawT < 1) {
           requestAnimationFrame(tick);
         } else {
-          // Lock ball cleanly to winning pocket center
           ballAngle = wheelAngle + winIdx * slice;
           ballRadiusRatio = 0.74;
           lastWinningNum = winNum;
           drawRouletteWheelFrame();
-          finishRouletteOutcome(winNum, pointerAngle);
+          finishRouletteOutcome(winNum);
         }
       }
 
