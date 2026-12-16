@@ -4,7 +4,7 @@
   <!-- Responsive viewport configuration -->
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>VEGAS PARTY CASINO — v2.9 3D VITRINE EDITION</title>
+  <title>VEGAS PARTY CASINO — v3.0 3D VITRINE EDITION</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <style>
@@ -938,12 +938,75 @@
 
     .modal-backdrop.open { display: flex; }
 
+    /* South Park Charakter-Rennen (v3.0) */
+    .race-racer-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 7px;
+      margin-bottom: 8px;
+    }
+
+    .race-racer-card {
+      background: rgba(8, 5, 20, 0.86);
+      border: 1.5px solid rgba(255, 215, 0, 0.3);
+      border-radius: 13px;
+      padding: 8px 9px;
+      cursor: pointer;
+      transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      text-align: left;
+    }
+
+    .race-racer-card:hover {
+      transform: translateY(-1px);
+      border-color: var(--neon-cyan);
+    }
+
+    .race-racer-card.selected {
+      border-color: var(--gold);
+      background: linear-gradient(145deg, rgba(255, 215, 0, 0.2), rgba(255, 42, 133, 0.16));
+      box-shadow: 0 0 15px rgba(255, 215, 0, 0.4);
+    }
+
+    .race-track-frame {
+      position: relative;
+      width: 100%;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1.5px solid rgba(255, 215, 0, 0.5);
+      background: #061826;
+      box-shadow: inset 0 0 28px rgba(0, 240, 255, 0.16);
+    }
+
+    .race-canvas {
+      display: block;
+      width: 100%;
+      height: 235px;
+    }
+
+    .race-ticker {
+      background: rgba(5, 3, 14, 0.92);
+      border-top: 1px solid rgba(255, 215, 0, 0.28);
+      padding: 6px 10px;
+      font-size: 0.74rem;
+      font-weight: 800;
+      color: var(--neon-cyan);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
     @media (min-width: 720px) {
       .players-stack { grid-template-columns: repeat(2, 1fr); }
-      .games-list { grid-template-columns: repeat(3, 1fr); }
+      .games-list { grid-template-columns: repeat(2, 1fr); }
       .outside-grid { grid-template-columns: repeat(3, 1fr); }
       .vitrine-box { width: 136px; height: 142px; }
       .plinko-canvas { height: 245px; }
+      .race-racer-grid { grid-template-columns: repeat(4, 1fr); }
+      .race-canvas { height: 255px; }
     }
   </style>
 </head>
@@ -953,7 +1016,7 @@
       <div class="topbar-row">
         <div class="brand">
           <div class="brand-title" onclick="returnToLobby()">🎰 VEGAS PARTY CASINO</div>
-          <span class="version-badge"><span class="live-dot"></span> v2.9 3D VITRINE EDITION</span>
+          <span class="version-badge"><span class="live-dot"></span> v3.0 3D VITRINE EDITION</span>
         </div>
         <div class="nav-actions">
           <button class="btn btn-ghost btn-sm" id="layoutToggleBtn" onclick="toggleLayoutMode()">📱 Mobil</button>
@@ -1021,6 +1084,14 @@
             <div class="game-card-body">
               <h3 id="gameRoulTitle">Rabbi Roulette (0–36)</h3>
               <p id="gameRoulDesc">Alle Zahlen 0–36, Splits &amp; Ecken, Chip-Stacks &amp; 3D-Rabbi wirft die Kugel.</p>
+            </div>
+          </div>
+
+          <div class="game-card" onclick="launchGame('race')">
+            <div class="game-card-icon">🏁</div>
+            <div class="game-card-body">
+              <h3 id="gameRaceTitle">South Park Rennen (4 Bahnen)</h3>
+              <p id="gameRaceDesc">Spannendes 4er-Rennen mit Kenny, Kyle, Butters &amp; Towelie, Turbo-Sprints &amp; Fotofinish (3.5×).</p>
             </div>
           </div>
         </div>
@@ -1172,6 +1243,59 @@
           </div>
         </div>
       </section>
+
+      <!-- SOUTH PARK 4-CHARAKTER-RENNEN SCREEN (NEW v3.0) -->
+      <section id="screen-race" class="screen">
+        <div class="casino-felt">
+          <div class="dealer-stage">
+            <div class="dealer-top-flex">
+              <div class="vitrine-box" id="raceDealerCanvas" title="360° drehen / antippen">
+                <button class="vitrine-spin-btn" onclick="event.stopPropagation(); spinVitrine360('race')">360°</button>
+                <span class="vitrine-rotate-hint">↻</span>
+                <span class="vitrine-badge-name" id="raceDealerTag">RANDY MARSH</span>
+              </div>
+              <div class="dealer-bubble">
+                <div class="dealer-bubble-head">
+                  <span class="dealer-role-label" id="raceDealerRole">🏁 Renn-Kommentator Randy</span>
+                  <div class="rage-pill" id="raceRagePill">
+                    <span>🔥</span>
+                    <div class="rage-track"><div class="rage-fill" id="raceRageFill"></div></div>
+                    <span id="raceRagePct">10%</span>
+                  </div>
+                </div>
+                <div class="dealer-quote" id="raceDealerQuote">„Setzt auf einen der 4 Idioten! Wer zuerst durchs Ziel schwimmt, zahlt 3.5×!“</div>
+              </div>
+            </div>
+            <div class="quit-notice" id="raceQuitNotice"></div>
+          </div>
+
+          <div class="race-racer-grid" id="raceRacerGrid"></div>
+
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:6px; flex-wrap:wrap; margin-bottom:7px;">
+            <span style="font-size:0.76rem; font-weight:800; color:var(--gold);" id="raceBetLabel">Einsatz:</span>
+            <div style="display:flex; gap:5px; flex-wrap:wrap;">
+              <button class="btn btn-sm btn-ghost race-bet-btn" data-bet="25" onclick="setRaceBet(25)">25$</button>
+              <button class="btn btn-sm btn-gold race-bet-btn" data-bet="50" onclick="setRaceBet(50)">50$</button>
+              <button class="btn btn-sm btn-ghost race-bet-btn" data-bet="100" onclick="setRaceBet(100)">100$</button>
+              <button class="btn btn-sm btn-ghost race-bet-btn" data-bet="200" onclick="setRaceBet(200)">200$</button>
+            </div>
+          </div>
+
+          <div class="race-track-frame">
+            <canvas id="raceCanvas" class="race-canvas"></canvas>
+            <div class="race-ticker">
+              <span id="raceTickerText">🌊 4 Bahnen bereit • Siegquote 3.5×</span>
+              <span id="raceLeaderBadge" style="color:var(--gold);">—</span>
+            </div>
+          </div>
+
+          <div class="action-dock">
+            <button class="btn btn-gold btn-md" style="width:100%;" id="startRaceBtn" onclick="startCharacterRace()">🏁 Rennen starten (3.5× Gewinn)</button>
+          </div>
+
+          <div class="status-banner" id="raceStatus">Wähle deinen Favoriten (Kenny, Kyle, Butters oder Towelie) und starte das Rennen!</div>
+        </div>
+      </section>
     </main>
 
     <!-- SETTINGS MODAL (LANGUAGE/DIALECT + HIDDEN DEV MODE) -->
@@ -1237,6 +1361,22 @@
         gameBjDesc: 'Split & Re-Split bis 4 Hände, Double Down, Surrender & Insurance gegen Ass.',
         gameRoulTitle: 'Rabbi Roulette (0–36)',
         gameRoulDesc: 'Alle Zahlen 0–36, Splits & Ecken, Chip-Stacks & 3D-Rabbi wirft die Kugel.',
+        gameRaceTitle: 'South Park Rennen (4 Bahnen)',
+        gameRaceDesc: 'Spannendes 4er-Rennen mit Kenny, Kyle, Butters & Towelie, Turbo-Sprints & Fotofinish (3.5×).',
+        raceRole: '🏁 Renn-Kommentator Randy',
+        raceIntro: '„Setzt auf einen der 4 Idioten! Wer zuerst durchs Ziel schwimmt, zahlt 3.5×!“',
+        raceBet: 'Einsatz:',
+        raceStartBtn: '🏁 Rennen starten (3.5× Gewinn)',
+        raceReady: 'Wähle deinen Favoriten (Kenny, Kyle, Butters oder Towelie) und starte das Rennen!',
+        raceNoChips: 'Nicht genug Chips für diesen Renn-Einsatz!',
+        raceGo: '🚨 START! Alle 4 stürzen sich ins Wasser!',
+        raceTurbo: (name) => `⚡ TURBO-SPRINT! ${name} zieht nach vorn!`,
+        raceStumble: (name) => `💥 ${name} stolpert über eine Ente!`,
+        racePhotofinish: '📸 FOTOFINISH! Kopf-an-Kopf auf den letzten Metern!',
+        raceWinStatus: (winner, win) => `🏆 ${winner} gewinnt das Rennen! Dein Gewinn: +${win} $!`,
+        raceLoseStatus: (winner, pick) => `🏁 ${winner} gewinnt! Dein Tipp (${pick}) lag knapp daneben.`,
+        raceWinQuote: (winner, win) => `„NEIN!! ${winner} hat’s wirklich gepackt (+${win} $)! Das Rennen war geschoben!“`,
+        raceLoseQuote: (winner) => `„HAHA! ${winner} macht das Rennen – eure Kohle gehört mir, ihr Penner!“`,
         plinkoBet: 'Einsatz:',
         plinkoDrop: '🟡 Ball abwerfen',
         plinkoTriple: '✨ 3× Drop',
@@ -1320,6 +1460,22 @@
         gameBjDesc: 'Split & Re-Split up to 4 hands, Double Down, Surrender & Insurance vs. Ace.',
         gameRoulTitle: 'Rabbi Roulette (0–36)',
         gameRoulDesc: 'All numbers 0–36, splits & corners, chip stacks & 3D Rabbi throws the ball.',
+        gameRaceTitle: 'South Park Race (4 Lanes)',
+        gameRaceDesc: 'Thrilling 4-character race with Kenny, Kyle, Butters & Towelie, turbo sprints & photo finish (3.5×).',
+        raceRole: '🏁 Race Commentator Randy',
+        raceIntro: '"Bet on one of the 4 idiots! Whoever crosses the finish line first pays 3.5×!"',
+        raceBet: 'Bet:',
+        raceStartBtn: '🏁 Start Race (3.5× Payout)',
+        raceReady: 'Pick your favorite (Kenny, Kyle, Butters, or Towelie) and start the race!',
+        raceNoChips: 'Not enough chips for this race bet!',
+        raceGo: '🚨 GO! All 4 splash into the race!',
+        raceTurbo: (name) => `⚡ TURBO SPRINT! ${name} surges ahead!`,
+        raceStumble: (name) => `💥 ${name} trips over a rubber duck!`,
+        racePhotofinish: '📸 PHOTO FINISH! Neck-and-neck on the final stretch!',
+        raceWinStatus: (winner, win) => `🏆 ${winner} wins the race! Your payout: +${win} $!`,
+        raceLoseStatus: (winner, pick) => `🏁 ${winner} wins! Your pick (${pick}) fell just short.`,
+        raceWinQuote: (winner, win) => `"NO WAY!! ${winner} actually pulled it off (+${win} $)! This race was rigged!"`,
+        raceLoseQuote: (winner) => `"HAHA! ${winner} takes the crown – your cash is mine, jerks!"`,
         plinkoBet: 'Bet:',
         plinkoDrop: '🟡 Drop Ball',
         plinkoTriple: '✨ 3× Drop',
@@ -1403,6 +1559,22 @@
         gameBjDesc: 'פיצול עד 4 ידיים, הכפלה, כניעה וביטוח מול אס.',
         gameRoulTitle: 'רולטת הרב (0–36)',
         gameRoulDesc: 'מספרים 0–36, פיצולים ופינות, ערימות צ׳יפים והרב זורק את הכדור.',
+        gameRaceTitle: 'מרוץ סאות׳ פארק (4 מסלולים)',
+        gameRaceDesc: 'מרוץ מותח עם קני, קייל, באטרס וטאולי, ספרינט טורבו ופוטו-פיניש (3.5×).',
+        raceRole: '🏁 פרשן המרוץ רנדי',
+        raceIntro: '„שימו הימור על אחד מ-4 האידיוטים! מי שמגיע ראשון משלם 3.5×!“',
+        raceBet: 'הימור:',
+        raceStartBtn: '🏁 התחל מרוץ (זכייה 3.5×)',
+        raceReady: 'בחרו את הפייבוריט שלכם (קני, קייל, באטרס או טאולי) והתחילו!',
+        raceNoChips: 'אין מספיק צ׳יפים להימור המרוץ!',
+        raceGo: '🚨 זינוק! ארבעתם מזנקים למים!',
+        raceTurbo: (name) => `⚡ ספרינט טורבו! ${name} פורץ קדימה!`,
+        raceStumble: (name) => `💥 ${name} מעד בדרך!`,
+        racePhotofinish: '📸 פוטו-פיניש! צמוד עד הסוף!',
+        raceWinStatus: (winner, win) => `🏆 ${winner} ניצח במרוץ! הזכייה שלך: +${win} $!`,
+        raceLoseStatus: (winner, pick) => `🏁 ${winner} ניצח! הבחירה שלך (${pick}) הפסידה.`,
+        raceWinQuote: (winner, win) => `„מה?! ${winner} באמת ניצח (+${win} $)! זה מכור!“`,
+        raceLoseQuote: (winner) => `„חחח! ${winner} לוקח את המרוץ – הכסף שלכם שלי!“`,
         plinkoBet: 'הימור:',
         plinkoDrop: '🟡 שחרור כדור',
         plinkoTriple: '✨ 3× שחרור',
@@ -1486,6 +1658,22 @@
         gameBjDesc: '最多分牌至4手、加倍、投降与买保险。',
         gameRoulTitle: '拉比轮盘 (0–36)',
         gameRoulDesc: '0–36 数字、分注与角注、筹码叠层与 3D 拉比投球。',
+        gameRaceTitle: '南方公园竞速（4赛道）',
+        gameRaceDesc: '肯尼、凯尔、巴特斯与毛巾巾刺激竞速，涡轮冲刺与终点摄影（3.5×）。',
+        raceRole: '🏁 竞速解说员兰迪',
+        raceIntro: '“押注这4个家伙之一！第一个冲过终点赔 3.5×！”',
+        raceBet: '下注：',
+        raceStartBtn: '🏁 开始比赛（3.5× 赔率）',
+        raceReady: '选择你支持的选手（肯尼、凯尔、巴特斯或毛巾巾）并开始比赛！',
+        raceNoChips: '筹码不足以进行此竞速下注！',
+        raceGo: '🚨 出发！4位选手全速冲刺！',
+        raceTurbo: (name) => `⚡ 涡轮加速！${name} 猛冲领先！`,
+        raceStumble: (name) => `💥 ${name} 绊了一下！`,
+        racePhotofinish: '📸 终点摄影！最后几米并驾齐驱！',
+        raceWinStatus: (winner, win) => `🏆 ${winner} 赢得比赛！你赢得：+${win} $！`,
+        raceLoseStatus: (winner, pick) => `🏁 ${winner} 获胜！你押的（${pick}）差了一点。`,
+        raceWinQuote: (winner, win) => `“不可能！！${winner} 居然赢了（+${win} $）！绝对有黑幕！”`,
+        raceLoseQuote: (winner) => `“哈哈！${winner} 夺冠——你们的钱归我了！”`,
         plinkoBet: '下注：',
         plinkoDrop: '🟡 投放弹珠',
         plinkoTriple: '✨ 3连投',
@@ -1569,6 +1757,22 @@
         gameBjDesc: '最大4ハンドまでスプリット、ダブルダウン、サレンダー、インシュアランス。',
         gameRoulTitle: 'ラビルーレット (0–36)',
         gameRoulDesc: '0〜36数字、スプリット＆コーナー、チップスタック＆3Dラビがボール投入。',
+        gameRaceTitle: 'サウスパーク・レース（4レーン）',
+        gameRaceDesc: 'ケニー、カイル、バターズ、タオリーの白熱レース！ターボ加速＆写真判定（3.5×）。',
+        raceRole: '🏁 レース実況ランディ',
+        raceIntro: '「4人のバカのうち誰かに賭けろ！1位ゴールで3.5×配当だ！」',
+        raceBet: 'ベット：',
+        raceStartBtn: '🏁 レース開始（3.5×配当）',
+        raceReady: '推しキャラ（ケニー、カイル、バターズ、タオリー）を選んでスタート！',
+        raceNoChips: 'レースのベットに必要なチップが足りません！',
+        raceGo: '🚨 スタート！4人一斉に飛び出した！',
+        raceTurbo: (name) => `⚡ ターボスパート！${name} が一気に前へ！`,
+        raceStumble: (name) => `💥 ${name} がつまずいた！`,
+        racePhotofinish: '📸 写真判定！ゴール直前まで大接戦！',
+        raceWinStatus: (winner, win) => `🏆 ${winner} が優勝！獲得賞金：+${win} $！`,
+        raceLoseStatus: (winner, pick) => `🏁 ${winner} が優勝！予想（${pick}）は惜しくもハズレ。`,
+        raceWinQuote: (winner, win) => `「嘘だろ！？${winner} が勝っただと（+${win} $）！八百長だ！」`,
+        raceLoseQuote: (winner) => `「ハハッ！${winner} の勝利だ——チップは俺のものだぜ！」`,
         plinkoBet: 'ベット：',
         plinkoDrop: '🟡 ボール投下',
         plinkoTriple: '✨ 3連投下',
@@ -1652,6 +1856,22 @@
         gameBjDesc: 'Split & Re-Split deri në 4 duar, Double Down, Surrender & Insurance kundër Asit.',
         gameRoulTitle: 'Ruleta e Rabit (0–36)',
         gameRoulDesc: 'Numrat 0–36, ndarje & qoshe, pirgje çipash & Rabi 3D hedh topin.',
+        gameRaceTitle: 'Gara South Park (4 Korsi)',
+        gameRaceDesc: 'Garë emocionuese me Kenny, Kyle, Butters & Towelie, sprint turbo & foto-finish (3.5×).',
+        raceRole: '🏁 Komentatori i Garës Randy',
+        raceIntro: '„Vini bast për njërin nga 4 idiotët! Kush kalon i pari paguan 3.5×!“',
+        raceBet: 'Basti:',
+        raceStartBtn: '🏁 Fillo Garën (3.5× Fitim)',
+        raceReady: 'Zgjidh favoritin tënd (Kenny, Kyle, Butters ose Towelie) dhe nis garën!',
+        raceNoChips: 'Nuk ka mjaft çipa për këtë bast gare!',
+        raceGo: '🚨 NISJA! Të 4 hidhen në garë!',
+        raceTurbo: (name) => `⚡ SPRINT TURBO! ${name} del përpara!`,
+        raceStumble: (name) => `💥 ${name} pengohet rrugës!`,
+        racePhotofinish: '📸 FOTO-FINISH! Kokë më kokë në metrat e fundit!',
+        raceWinStatus: (winner, win) => `🏆 ${winner} fiton garën! Fitimi yt: +${win} $!`,
+        raceLoseStatus: (winner, pick) => `🏁 ${winner} fiton! Zgjedhja jote (${pick}) humbi për pak.`,
+        raceWinQuote: (winner, win) => `„JO!! ${winner} ia doli vërtet (+${win} $)! Kjo garë ishte e kurdisur!“`,
+        raceLoseQuote: (winner) => `„HAHA! ${winner} fiton – paratë tuaja janë të miat!“`,
         plinkoBet: 'Basti:',
         plinkoDrop: '🟡 Lësho Topin',
         plinkoTriple: '✨ 3× Lëshim',
@@ -1735,6 +1955,22 @@
         gameBjDesc: 'Split és Re-Split akár 4 kézig, Double Down, Surrender és Insurance ász ellen.',
         gameRoulTitle: 'Rabbi Rulett (0–36)',
         gameRoulDesc: '0–36 számok, osztott és saroktétek, zsetonkötegek és 3D Rabbi dobja a golyót.',
+        gameRaceTitle: 'South Park Futam (4 pálya)',
+        gameRaceDesc: 'Izgalmas 4 fős futam Kenny, Kyle, Butters és Towelie részvételével, turbó hajrával (3.5×).',
+        raceRole: '🏁 Futamkommentátor Randy',
+        raceIntro: '„Tegyél a 4 idióta egyikére! Aki elsőként ér célba, 3.5×-öt fizet!”',
+        raceBet: 'Tét:',
+        raceStartBtn: '🏁 Futam indítása (3.5× nyeremény)',
+        raceReady: 'Válaszd ki a kedvencedet (Kenny, Kyle, Butters vagy Towelie) és indítsd a futamot!',
+        raceNoChips: 'Nincs elég zseton ehhez a futamtéthez!',
+        raceGo: '🚨 RAJT! Mind a 4-en belevetik magukat!',
+        raceTurbo: (name) => `⚡ TURBÓ HAJRÁ! ${name} előretör!`,
+        raceStumble: (name) => `💥 ${name} megbotlott!`,
+        racePhotofinish: '📸 CÉLFOTÓ! Fej-fej mellett az utolsó métereken!',
+        raceWinStatus: (winner, win) => `🏆 ${winner} nyerte a futamot! Nyereményed: +${win} $!`,
+        raceLoseStatus: (winner, pick) => `🏁 ${winner} nyert! A tipped (${pick}) hajszállal lemaradt.`,
+        raceWinQuote: (winner, win) => `„NEM IGAZ!! ${winner} tényleg behúzta (+${win} $)! Bunda volt!”`,
+        raceLoseQuote: (winner) => `„HAHA! ${winner} nyert – a pénzetek az enyém!”`,
         plinkoBet: 'Tét:',
         plinkoDrop: '🟡 Golyó dobása',
         plinkoTriple: '✨ 3× Dobás',
@@ -1818,6 +2054,22 @@
         gameBjDesc: 'Split & Re-Split bis 4 Händ, Double Down, Surrender & Insurance gega s Ass.',
         gameRoulTitle: 'Rabbi Roulette (0–36)',
         gameRoulDesc: 'Olle Zoin 0–36, Kanten & Eckn, Chip-Stapel & da 3D-Rabbi wirft d Kuagl.',
+        gameRaceTitle: 'South Park Renna (4 Bahna)',
+        gameRaceDesc: 'Spannends 4er-Renna mid Kenny, Kyle, Butters & Towelie, Turbo-Sprints & Fotofinish (3.5×).',
+        raceRole: '🏁 Renn-Kommentator Randy',
+        raceIntro: '„Setzts auf oan vo de 4 Deppn! Wer ois Erschta durchs Zui schwimmt, zoid 3.5×!“',
+        raceBet: 'Einsatz:',
+        raceStartBtn: '🏁 Renna startn (3.5× Gwinn)',
+        raceReady: 'Suach da dein Favoritn aus (Kenny, Kyle, Butters oda Towelie) und start des Renna!',
+        raceNoChips: 'Z weng Chips fir den Renn-Einsatz!',
+        raceGo: '🚨 START! Olle 4 hupfa ins Wossa!',
+        raceTurbo: (name) => `⚡ TURBO-SPRINT! ${name} ziagt davo!`,
+        raceStumble: (name) => `💥 ${name} stolpert über a Entn!`,
+        racePhotofinish: '📸 FOTOFINISH! Kopf-an-Kopf auf de letztn Meta!',
+        raceWinStatus: (winner, win) => `🏆 ${winner} gwinnt des Renna! Dei Gwinn: +${win} $!`,
+        raceLoseStatus: (winner, pick) => `🏁 ${winner} gwinnt! Dei Tipp (${pick}) hod knapp ned glangt.`,
+        raceWinQuote: (winner, win) => `„ZEFX!! ${winner} hod’s echt packt (+${win} $)! Des war doch bschissn!“`,
+        raceLoseQuote: (winner) => `„HAHA! ${winner} mocht des Renna – eicha Göd ghead mir!“`,
         plinkoBet: 'Einsatz:',
         plinkoDrop: '🟡 Kuagl owilossn',
         plinkoTriple: '✨ 3× Owilossn',
@@ -2078,6 +2330,11 @@
         syncRabbiStageUI(tr().rabbiIntro);
         initRoulette();
       }
+      if (gameId === 'race') {
+        initDealer3D('raceDealerCanvas', 'race');
+        syncDealerStageUI(tr().raceIntro);
+        initRaceGame();
+      }
     }
 
     function returnToLobby() {
@@ -2158,6 +2415,14 @@
       setText('gameBjDesc', p.gameBjDesc);
       setText('gameRoulTitle', p.gameRoulTitle);
       setText('gameRoulDesc', p.gameRoulDesc);
+      setText('gameRaceTitle', p.gameRaceTitle);
+      setText('gameRaceDesc', p.gameRaceDesc);
+
+      setText('raceBetLabel', p.raceBet);
+      setText('startRaceBtn', p.raceStartBtn);
+      if (typeof raceRunning !== 'undefined' && !raceRunning) {
+        setText('raceStatus', p.raceReady);
+      }
 
       setText('plinkoBetLabel', p.plinkoBet);
       setText('dropPlinkoBtn', p.plinkoDrop);
@@ -2288,7 +2553,7 @@
         else quote = p.randyCalm;
       }
 
-      ['bj', 'plinko'].forEach(prefix => {
+      ['bj', 'plinko', 'race'].forEach(prefix => {
         const tag = document.getElementById(`${prefix}DealerTag`);
         const role = document.getElementById(`${prefix}DealerRole`);
         const fill = document.getElementById(`${prefix}RageFill`);
@@ -2300,6 +2565,7 @@
         if (tag) tag.textContent = cartmanActive ? 'ERIC CARTMAN' : 'RANDY MARSH';
         if (role) {
           if (prefix === 'plinko' && !cartmanActive) role.textContent = p.plinkoRole;
+          else if (prefix === 'race' && !cartmanActive) role.textContent = p.raceRole;
           else role.textContent = cartmanActive ? p.cartmanRole : p.randyRole;
         }
         if (fill) fill.style.width = `${dealerRage}%`;
@@ -3736,6 +4002,445 @@
     }
 
     // ==========================================
+    // NEW v3.0 GAME: SOUTH PARK 4-CHARAKTER-RENNEN
+    // (Kenny, Kyle, Butters & Towelie mit Turbo-Sprints, Stolpern & Fotofinish)
+    // ==========================================
+    const RACE_CHARACTERS = [
+      { id: 'kenny', name: 'Kenny', tag: 'Parka #1', bodyColor: '#ff6b00', accentColor: '#7c2d12', skinColor: '#f7cbb0' },
+      { id: 'kyle', name: 'Kyle', tag: 'Ushanka #2', bodyColor: '#22c55e', accentColor: '#15803d', skinColor: '#f7cbb0' },
+      { id: 'butters', name: 'Butters', tag: 'Blond #3', bodyColor: '#38bdf8', accentColor: '#fde047', skinColor: '#f7cbb0' },
+      { id: 'towelie', name: 'Towelie', tag: 'Handtuch #4', bodyColor: '#a855f7', accentColor: '#ffffff', skinColor: '#c084fc' }
+    ];
+
+    let selectedRacerIdx = 0;
+    let raceBet = 50;
+    let raceRunning = false;
+    let raceAnimId = null;
+    let raceWavePhase = 0;
+    let raceParticles = [];
+    let racersState = [];
+
+    function resetRacersState() {
+      racersState = RACE_CHARACTERS.map((ch, idx) => ({
+        ...ch,
+        lane: idx,
+        progress: 0, // 0 .. 1
+        speed: 0,
+        bobPhase: idx * 1.4,
+        turboTimer: 0,
+        stumbleTimer: 0,
+        finishTime: null
+      }));
+      raceParticles = [];
+    }
+
+    function initRaceGame() {
+      resetRacersState();
+      renderRacerCards();
+      resizeRaceCanvas();
+    }
+
+    function selectRacer(idx) {
+      if (raceRunning) return;
+      selectedRacerIdx = idx;
+      AudioFX.chipClack(700 + idx * 80);
+      renderRacerCards();
+      drawRaceScene();
+    }
+
+    function setRaceBet(amt) {
+      if (raceRunning) return;
+      raceBet = amt;
+      document.querySelectorAll('.race-bet-btn').forEach(btn => {
+        const active = parseInt(btn.dataset.bet, 10) === amt;
+        btn.classList.toggle('btn-gold', active);
+        btn.classList.toggle('btn-ghost', !active);
+      });
+    }
+
+    function renderRacerCards() {
+      const grid = document.getElementById('raceRacerGrid');
+      if (!grid) return;
+      grid.innerHTML = RACE_CHARACTERS.map((ch, idx) => `
+        <button type="button" class="race-racer-card ${idx === selectedRacerIdx ? 'selected' : ''}" onclick="selectRacer(${idx})">
+          <span style="width:28px; height:28px; border-radius:9px; background:${ch.bodyColor}; border:2px solid #fff; display:inline-flex; align-items:center; justify-content:center; font-weight:900; font-size:0.78rem; color:#090611; flex-shrink:0;">
+            #${idx + 1}
+          </span>
+          <div style="min-width:0;">
+            <div style="font-size:0.82rem; font-weight:900; color:#fff; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${ch.name}</div>
+            <div style="font-size:0.65rem; font-weight:700; color:var(--gold);">${ch.tag} • 3.5×</div>
+          </div>
+        </button>
+      `).join('');
+    }
+
+    function resizeRaceCanvas() {
+      const canvas = document.getElementById('raceCanvas');
+      if (!canvas) return;
+      const rect = canvas.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const w = Math.max(280, Math.floor(rect.width || canvas.parentElement.clientWidth || 360));
+      const h = Math.max(220, Math.floor(rect.height || 235));
+      canvas.width = w * dpr;
+      canvas.height = h * dpr;
+      const ctx = canvas.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      drawRaceScene();
+    }
+
+    function spawnRaceSplash(x, y, color, count = 4) {
+      for (let i = 0; i < count; i++) {
+        raceParticles.push({
+          x,
+          y: y + (Math.random() - 0.5) * 10,
+          vx: -1.2 - Math.random() * 2.4,
+          vy: (Math.random() - 0.5) * 2.2,
+          life: 1,
+          color
+        });
+      }
+    }
+
+    function drawSouthParkRacer(ctx, r, x, y, nowT) {
+      ctx.save();
+      const bob = Math.sin(nowT * 12 + r.bobPhase) * (raceRunning ? 3.2 : 1.3);
+      const tilt = r.stumbleTimer > 0
+        ? Math.sin(nowT * 28) * 0.42
+        : (r.turboTimer > 0 ? 0.22 : Math.sin(nowT * 10 + r.bobPhase) * 0.08);
+      ctx.translate(x, y + bob);
+      ctx.rotate(tilt);
+
+      // Turbo-Flamme hinter dem Charakter
+      if (r.turboTimer > 0) {
+        ctx.beginPath();
+        ctx.moveTo(-14, 0);
+        ctx.lineTo(-32 - Math.random() * 10, -7);
+        ctx.lineTo(-26, 0);
+        ctx.lineTo(-34 - Math.random() * 10, 7);
+        ctx.closePath();
+        ctx.fillStyle = '#00f0ff';
+        ctx.fill();
+      }
+
+      // Auswahl-Halo falls getippt
+      if (r.lane === selectedRacerIdx) {
+        ctx.beginPath();
+        ctx.arc(0, 0, 21, 0, Math.PI * 2);
+        ctx.strokeStyle = '#ffd700';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+      }
+
+      if (r.id === 'towelie') {
+        // Towelie (rechteckiges Handtuch mit weißen Streifen & Augen)
+        ctx.fillStyle = '#a855f7';
+        ctx.fillRect(-11, -15, 22, 30);
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(-11, -11, 22, 3);
+        ctx.fillRect(-11, 8, 22, 3);
+        // Augen
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.arc(-4, -3, 3.6, 0, Math.PI * 2);
+        ctx.arc(4, -3, 3.6, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#ef4444';
+        ctx.beginPath();
+        ctx.arc(-3.5, -3, 1.4, 0, Math.PI * 2);
+        ctx.arc(4.5, -3, 1.4, 0, Math.PI * 2);
+        ctx.fill();
+      } else {
+        // Körper
+        ctx.fillStyle = r.bodyColor;
+        ctx.beginPath();
+        ctx.roundRect(-11, 2, 22, 13, 5);
+        ctx.fill();
+
+        // Kopf
+        ctx.fillStyle = r.skinColor;
+        ctx.beginPath();
+        ctx.arc(0, -5, 11, 0, Math.PI * 2);
+        ctx.fill();
+
+        if (r.id === 'kenny') {
+          // Orange Kapuze + brauner Rand
+          ctx.strokeStyle = '#ff6b00';
+          ctx.lineWidth = 4.5;
+          ctx.beginPath();
+          ctx.arc(0, -5, 10.5, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.strokeStyle = '#7c2d12';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.arc(0, -5, 8.2, 0, Math.PI * 2);
+          ctx.stroke();
+        } else if (r.id === 'kyle') {
+          // Grüne Ushanka-Mütze
+          ctx.fillStyle = '#16a34a';
+          ctx.fillRect(-12, -16, 24, 7);
+          ctx.fillRect(-13, -11, 4, 9);
+          ctx.fillRect(9, -11, 4, 9);
+        } else if (r.id === 'butters') {
+          // Blonde Haartolle
+          ctx.fillStyle = '#fde047';
+          ctx.beginPath();
+          ctx.arc(0, -14, 8, Math.PI, 0);
+          ctx.fill();
+        }
+
+        // South-Park-Augen
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.ellipse(-3.3, -5, 3.1, 4, 0, 0, Math.PI * 2);
+        ctx.ellipse(3.3, -5, 3.1, 4, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#111111';
+        ctx.beginPath();
+        ctx.arc(-2.6, -5, 1.2, 0, Math.PI * 2);
+        ctx.arc(4.0, -5, 1.2, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Namensschild über dem Charakter
+      ctx.fillStyle = 'rgba(8, 5, 20, 0.85)';
+      ctx.fillRect(-20, -29, 40, 11);
+      ctx.fillStyle = r.lane === selectedRacerIdx ? '#ffd700' : '#ffffff';
+      ctx.font = '800 8px Inter, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(r.name, 0, -21);
+
+      ctx.restore();
+    }
+
+    function drawRaceScene() {
+      const canvas = document.getElementById('raceCanvas');
+      if (!canvas) return;
+      const w = canvas.clientWidth || 360;
+      const h = canvas.clientHeight || 235;
+      const ctx = canvas.getContext('2d');
+
+      const laneH = h / 4;
+      const startX = 34;
+      const finishX = w - 28;
+      const trackLen = Math.max(120, finishX - startX);
+      const nowT = performance.now() / 1000;
+
+      ctx.clearRect(0, 0, w, h);
+
+      // 4 Wasser-Bahnen mit animierten Wellen
+      for (let i = 0; i < 4; i++) {
+        const y0 = i * laneH;
+        const grad = ctx.createLinearGradient(0, y0, 0, y0 + laneH);
+        grad.addColorStop(0, i % 2 === 0 ? '#0b3954' : '#082f49');
+        grad.addColorStop(1, i % 2 === 0 ? '#07273b' : '#051e30');
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, y0, w, laneH);
+
+        // Wellenlinien
+        ctx.strokeStyle = 'rgba(56, 189, 248, 0.22)';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        for (let wx = 0; wx <= w; wx += 18) {
+          const wy = y0 + laneH * 0.5 + Math.sin(wx * 0.06 + raceWavePhase + i) * 3;
+          if (wx === 0) ctx.moveTo(wx, wy);
+          else ctx.lineTo(wx, wy);
+        }
+        ctx.stroke();
+
+        // Bahn-Trennlinie
+        ctx.strokeStyle = 'rgba(255, 215, 0, 0.28)';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(0, y0 + laneH);
+        ctx.lineTo(w, y0 + laneH);
+        ctx.stroke();
+
+        // Bahnnummer links
+        ctx.fillStyle = 'rgba(255,255,255,0.35)';
+        ctx.font = '900 11px Inter, sans-serif';
+        ctx.fillText(`#${i + 1}`, 8, y0 + laneH * 0.56);
+      }
+
+      // Startlinie
+      ctx.strokeStyle = 'rgba(255,255,255,0.5)';
+      ctx.setLineDash([4, 4]);
+      ctx.beginPath();
+      ctx.moveTo(startX, 0);
+      ctx.lineTo(startX, h);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Karierte Ziellinie rechts
+      const checkSize = 7;
+      for (let fy = 0; fy < h; fy += checkSize) {
+        for (let fx = 0; fx < 2; fx++) {
+          const isWhite = ((Math.floor(fy / checkSize) + fx) % 2) === 0;
+          ctx.fillStyle = isWhite ? '#ffffff' : '#111111';
+          ctx.fillRect(finishX + fx * checkSize, fy, checkSize, checkSize);
+        }
+      }
+
+      // Wasser-Partikel
+      for (let i = raceParticles.length - 1; i >= 0; i--) {
+        const pt = raceParticles[i];
+        pt.x += pt.vx;
+        pt.y += pt.vy;
+        pt.life -= 0.045;
+        if (pt.life <= 0) {
+          raceParticles.splice(i, 1);
+          continue;
+        }
+        ctx.fillStyle = `rgba(186, 230, 253, ${pt.life * 0.75})`;
+        ctx.beginPath();
+        ctx.arc(pt.x, pt.y, 2.3 * pt.life, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // 4 South-Park-Charaktere zeichnen
+      racersState.forEach((r, idx) => {
+        const rx = startX + r.progress * trackLen;
+        const ry = idx * laneH + laneH * 0.54;
+        drawSouthParkRacer(ctx, r, rx, ry, nowT);
+      });
+    }
+
+    function startCharacterRace() {
+      if (raceRunning) return;
+      const p = tr();
+      const player = players[0];
+      if (!player || player.chips < raceBet) {
+        document.getElementById('raceStatus').textContent = p.raceNoChips;
+        AudioFX.rage();
+        return;
+      }
+
+      player.chips -= raceBet;
+      updateScoreboard(0);
+
+      raceRunning = true;
+      document.getElementById('startRaceBtn').disabled = true;
+      resetRacersState();
+      document.getElementById('raceTickerText').textContent = p.raceGo;
+      document.getElementById('raceStatus').textContent = p.raceGo;
+      AudioFX.win();
+
+      // Spannendes Rubber-Banding + zufällige Turbo- und Stolper-Events
+      const dramaMoment1 = 0.28 + Math.random() * 0.16;
+      const dramaMoment2 = 0.58 + Math.random() * 0.16;
+      let triggered1 = false;
+      let triggered2 = false;
+      let photoNotified = false;
+      let finishOrder = [];
+
+      const step = () => {
+        raceWavePhase += 0.18;
+
+        // Sortieren für dynamisches Aufholen (Spannung bis zum Schluss!)
+        const sorted = [...racersState].sort((a, b) => b.progress - a.progress);
+        const leader = sorted[0];
+        const trailer = sorted[sorted.length - 1];
+        document.getElementById('raceLeaderBadge').textContent = `🥇 ${leader.name}`;
+
+        if (!triggered1 && leader.progress >= dramaMoment1) {
+          triggered1 = true;
+          const lucky = racersState[Math.floor(Math.random() * 4)];
+          lucky.turboTimer = 55;
+          document.getElementById('raceTickerText').textContent = p.raceTurbo(lucky.name);
+          AudioFX.chipClack(920);
+        }
+
+        if (!triggered2 && leader.progress >= dramaMoment2) {
+          triggered2 = true;
+          if (Math.random() < 0.55) {
+            leader.stumbleTimer = 42;
+            document.getElementById('raceTickerText').textContent = p.raceStumble(leader.name);
+            AudioFX.rage();
+          } else {
+            trailer.turboTimer = 65;
+            document.getElementById('raceTickerText').textContent = p.raceTurbo(trailer.name);
+            AudioFX.chipClack(980);
+          }
+        }
+
+        if (!photoNotified && leader.progress >= 0.84) {
+          photoNotified = true;
+          document.getElementById('raceTickerText').textContent = p.racePhotofinish;
+        }
+
+        const canvas = document.getElementById('raceCanvas');
+        const w = canvas ? (canvas.clientWidth || 360) : 360;
+        const h = canvas ? (canvas.clientHeight || 235) : 235;
+        const trackLen = Math.max(120, (w - 28) - 34);
+
+        racersState.forEach((r, idx) => {
+          if (r.finishTime !== null) return;
+
+          const catchupBonus = (leader.progress - r.progress) * 0.0045;
+          let baseDelta = 0.0024 + Math.random() * 0.0026 + catchupBonus;
+
+          if (r.turboTimer > 0) {
+            r.turboTimer--;
+            baseDelta *= 1.65;
+          }
+          if (r.stumbleTimer > 0) {
+            r.stumbleTimer--;
+            baseDelta *= 0.35;
+          }
+
+          r.progress = Math.min(1, r.progress + baseDelta);
+
+          if (Math.random() < 0.45) {
+            spawnRaceSplash(34 + r.progress * trackLen - 10, idx * (h / 4) + (h / 8), r.bodyColor, 1);
+          }
+
+          if (r.progress >= 1 && r.finishTime === null) {
+            r.finishTime = performance.now();
+            finishOrder.push(r);
+          }
+        });
+
+        drawRaceScene();
+
+        if (finishOrder.length > 0) {
+          raceRunning = false;
+          document.getElementById('startRaceBtn').disabled = false;
+          const winner = finishOrder[0];
+          const picked = RACE_CHARACTERS[selectedRacerIdx];
+          const won = winner.lane === selectedRacerIdx;
+
+          if (won) {
+            const payout = Math.round(raceBet * 3.5);
+            player.chips += payout;
+            updateScoreboard(0);
+            AudioFX.win();
+            document.getElementById('raceStatus').textContent = p.raceWinStatus(winner.name, payout);
+            document.getElementById('raceTickerText').textContent = `🏆 #1 ${winner.name} (+${payout} $)`;
+            updateDealerRage(26);
+            syncDealerStageUI(p.raceWinQuote(winner.name, payout));
+          } else {
+            AudioFX.rage();
+            document.getElementById('raceStatus').textContent = p.raceLoseStatus(winner.name, picked.name);
+            document.getElementById('raceTickerText').textContent = `🏆 #1 ${winner.name}`;
+            updateDealerRage(-8);
+            syncDealerStageUI(p.raceLoseQuote(winner.name));
+          }
+          return;
+        }
+
+        raceAnimId = requestAnimationFrame(step);
+      };
+
+      if (raceAnimId) cancelAnimationFrame(raceAnimId);
+      raceAnimId = requestAnimationFrame(step);
+    }
+
+    window.addEventListener('resize', () => {
+      if (document.getElementById('screen-race')?.classList.contains('active')) {
+        resizeRaceCanvas();
+      }
+    });
+
+    // ==========================================
     // INITIALIZATION
     // ==========================================
     window.launchGame = launchGame;
@@ -3766,6 +4471,9 @@
     window.animateStackCount = animateStackCount;
     window.clearRouletteBets = clearRouletteBets;
     window.spinRouletteWheel = spinRouletteWheel;
+    window.selectRacer = selectRacer;
+    window.setRaceBet = setRaceBet;
+    window.startCharacterRace = startCharacterRace;
 
     setPlayerCount(1);
     syncPlayersFromInputs(true);
