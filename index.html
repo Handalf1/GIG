@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>VEGAS PARTY CASINO — v2.3 3D VITRINE EDITION</title>
+  <title>VEGAS PARTY CASINO — v2.4 3D VITRINE EDITION</title>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <style>
     :root {
@@ -998,7 +998,7 @@
       <div class="topbar-row">
         <div class="brand">
           <div class="brand-title" onclick="returnToLobby()">🎰 VEGAS CASINO</div>
-          <span class="version-badge"><span class="live-dot"></span> v2.3 3D VITRINE</span>
+          <span class="version-badge"><span class="live-dot"></span> v2.4 3D VITRINE</span>
         </div>
         <div class="nav-actions">
           <button class="btn btn-ghost btn-sm" id="layoutToggleBtn" onclick="toggleLayoutMode()">📱 Mobil</button>
@@ -1036,11 +1036,8 @@
             <button class="btn btn-gold btn-sm" onclick="applySessionSettings()">✅ Spieler speichern & Reset</button>
           </div>
           <div style="padding-top:10px; border-top:1px solid rgba(255,255,255,0.12); display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;">
-            <label style="display:flex; align-items:center; gap:7px; font-size:0.78rem; font-weight:800; color:var(--neon-cyan); cursor:pointer;">
-              <input type="checkbox" id="devInstantRageCheckbox" onchange="setDevInstantRage(this.checked)" />
-              🛠️ Dev-Modus: 100% Rage direkt nach 1 Sieg
-            </label>
-            <button class="btn btn-ghost btn-sm" onclick="openLoadingDevScreen()">⏳ Loading / Dev</button>
+            <span style="font-size:0.78rem; color:var(--text-muted);" id="activeLangIndicator">🌐 <strong style="color:var(--neon-cyan);">Deutsch</strong></span>
+            <button class="btn btn-cyan btn-sm" id="openSettingsBtn" onclick="openSettingsModal()">⚙️ Einstellungen</button>
           </div>
         </div>
 
@@ -1269,6 +1266,40 @@
       </section>
 
     </main>
+    <!-- SETTINGS MODAL (LANGUAGE + HIDDEN DEV MODE) -->
+    <div id="settingsModal" style="display:none; position:fixed; inset:0; z-index:300; background:rgba(5,3,12,0.82); backdrop-filter:blur(6px); align-items:center; justify-content:center; padding:14px;">
+      <div class="panel-card" style="width:100%; max-width:420px; margin-bottom:0; max-height:88dvh; overflow-y:auto;">
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:10px;">
+          <div class="section-title" style="margin-bottom:0;" id="settingsModalTitle">⚙️ Einstellungen</div>
+          <button class="btn btn-ghost btn-sm" onclick="closeSettingsModal()">✖️</button>
+        </div>
+
+        <div class="zone-box" style="margin-bottom:12px;">
+          <div class="section-title" style="font-size:0.86rem; margin-bottom:6px;" id="langSectionTitle">🌐 Sprache / Dialekt wählen</div>
+          <select id="languageSelect" onchange="applyAppLanguage(this.value)" style="width:100%; padding:9px 10px; border-radius:10px; border:1.5px solid var(--gold); background:#0b0716; color:#fff; font-size:0.88rem; font-weight:700; outline:none;">
+            <option value="de">🇩🇪 Deutsch (Standard)</option>
+            <option value="en">🇬🇧 English (Englisch)</option>
+            <option value="he">🇮🇱 עברית (Hebräisch)</option>
+            <option value="zh">🇨🇳 中文 (Chinesisch)</option>
+            <option value="ja">🇯🇵 日本語 (Japanisch)</option>
+            <option value="sq">🇦🇱 Shqip (Albanisch)</option>
+            <option value="hu">🇭🇺 Magyar (Ungarisch)</option>
+            <option value="bar">🍺 Boarisch (Bayrischer Dialekt)</option>
+          </select>
+        </div>
+
+        <div class="zone-box" style="margin-bottom:12px;">
+          <div class="section-title" style="font-size:0.86rem; margin-bottom:6px;" id="devSectionTitle">🛠️ Entwickler-Optionen (Dev-Modus)</div>
+          <label style="display:flex; align-items:center; gap:7px; font-size:0.78rem; font-weight:800; color:var(--neon-cyan); cursor:pointer; margin-bottom:8px;">
+            <input type="checkbox" id="devInstantRageCheckbox" onchange="setDevInstantRage(this.checked)" />
+            <span id="devInstantRageLabel">🛠️ Dev-Modus: 100% Rage direkt nach 1 Sieg</span>
+          </label>
+          <button class="btn btn-ghost btn-sm" style="width:100%;" id="openLoadingDevBtn" onclick="closeSettingsModal(); openLoadingDevScreen();">⏳ Loading / Dev-Bereich öffnen</button>
+        </div>
+
+        <button class="btn btn-gold btn-md" style="width:100%;" id="closeSettingsBtn" onclick="closeSettingsModal()">✅ Fertig</button>
+      </div>
+    </div>
   </div>
 
   <script>
@@ -3272,6 +3303,293 @@
       }
     };
 
+
+    // ==========================================
+    // MULTI-LANGUAGE & DIALECT SUPPORT (v2.4)
+    // ==========================================
+    const I18N_PACKS = {
+      de: {
+        dir: 'ltr',
+        label: 'Deutsch',
+        heroTitle: '✨ VEGAS PARTY CASINO ✨',
+        heroSub: '360° drehbare 3D-Vitrinen-Charaktere, Hoppity-Hop-Randy ohne Brille, Cartman & Rabbi Roulette',
+        sec1Title: '1. Spieler & Namen',
+        sec1Sub: 'Standardmäßig 1 Spieler. Namensfelder dürfen leer bleiben (Fallback: „Spieler 1“ usw.).',
+        sec2Title: '2. Spiel wählen',
+        startChipsText: 'Start:',
+        savePlayersBtn: '✅ Spieler speichern & Reset',
+        settingsTitle: '⚙️ Einstellungen',
+        langTitle: '🌐 Sprache / Dialekt wählen',
+        devTitle: '🛠️ Entwickler-Optionen (Dev-Modus)',
+        devRageLabel: '🛠️ Dev-Modus: 100% Rage direkt nach 1 Sieg',
+        loadingDevBtn: '⏳ Loading / Dev-Bereich öffnen',
+        doneBtn: '✅ Fertig',
+        coinTitle: 'Münzwurf',
+        coinDesc: 'Kopf oder Zahl tippen und Chips gegen die Goldmünze setzen.',
+        bjTitle: 'Blackjack (Casino-Edition)',
+        bjDesc: 'Split & Re-Split bis 4 Hände, Double Down, Surrender & Insurance gegen Ass.',
+        roulTitle: 'Rabbi Roulette (0–36)',
+        roulDesc: 'Alle Zahlen 0–36, Zwischen-/Eckfelder, Chip-Stacks mit Zähler & 3D-Rabbi wirft die Kugel!',
+        pokerTitle: "Texas Hold'em Poker",
+        pokerDesc: 'Pass-and-Play mit Sichtschutz-Button, Community-Karten & Showdown.'
+      },
+      en: {
+        dir: 'ltr',
+        label: 'English',
+        heroTitle: '✨ VEGAS PARTY CASINO ✨',
+        heroSub: '360° rotatable 3D showcase characters, Hoppity-Hop Randy without glasses, Cartman & Rabbi Roulette',
+        sec1Title: '1. Players & Names',
+        sec1Sub: 'Defaults to 1 player. Name fields can stay empty (fallback: "Player 1", etc.).',
+        sec2Title: '2. Choose Game',
+        startChipsText: 'Start:',
+        savePlayersBtn: '✅ Save Players & Reset',
+        settingsTitle: '⚙️ Settings',
+        langTitle: '🌐 Choose Language / Dialect',
+        devTitle: '🛠️ Developer Options (Dev Mode)',
+        devRageLabel: '🛠️ Dev Mode: 100% Rage right after 1 win',
+        loadingDevBtn: '⏳ Open Loading / Dev Screen',
+        doneBtn: '✅ Done',
+        coinTitle: 'Coin Flip',
+        coinDesc: 'Pick Heads or Tails and bet chips against the gold coin.',
+        bjTitle: 'Blackjack (Casino Edition)',
+        bjDesc: 'Split & Re-Split up to 4 hands, Double Down, Surrender & Insurance vs. Ace.',
+        roulTitle: 'Rabbi Roulette (0–36)',
+        roulDesc: 'All numbers 0–36, splits & corners, chip stacks with counter & 3D Rabbi spins the ball!',
+        pokerTitle: "Texas Hold'em Poker",
+        pokerDesc: 'Pass-and-play with privacy toggle, community cards & showdown.'
+      },
+      he: {
+        dir: 'rtl',
+        label: 'עברית (Hebräisch)',
+        heroTitle: '✨ קזינו מסיבות וגאס ✨',
+        heroSub: 'דמויות תלת-ממד ב-360°, רנדי בלי משקפיים, קרטמן ורולטת הרב',
+        sec1Title: '1. שחקנים ושמות',
+        sec1Sub: 'ברירת מחדל: שחקן 1. אפשר להשאיר שמות ריקים.',
+        sec2Title: '2. בחירת משחק',
+        startChipsText: 'התחלה:',
+        savePlayersBtn: '✅ שמירת שחקנים ואיפוס',
+        settingsTitle: '⚙️ הגדרות',
+        langTitle: '🌐 בחירת שפה / ניב',
+        devTitle: '🛠️ אפשרויות מפתח (Dev)',
+        devRageLabel: '🛠️ מצב מפתח: 100% זעם אחרי ניצחון אחד',
+        loadingDevBtn: '⏳ פתיחת מסך טעינה / Dev',
+        doneBtn: '✅ סיום',
+        coinTitle: 'הטלת מטבע',
+        coinDesc: 'בחרו עץ או פלי והמרו על הצ׳יפים מול מטבע הזהב.',
+        bjTitle: 'בלאק ג׳ק (מהדורת קזינו)',
+        bjDesc: 'פיצול עד 4 ידיים, הכפלה, כניעה וביטוח מול אס.',
+        roulTitle: 'רולטת הרב (0–36)',
+        roulDesc: 'כל המספרים 0–36, פיצולים ופינות, ערימות צ׳יפים והרב זורק את הכדור!',
+        pokerTitle: 'טקסס הולדם פוקר',
+        pokerDesc: 'משחק בתורות עם הסתרת קלפים, קלפים משותפים ושואודאון.'
+      },
+      zh: {
+        dir: 'ltr',
+        label: '中文 (Chinesisch)',
+        heroTitle: '✨ 拉斯维加斯派对赌场 ✨',
+        heroSub: '360° 可旋转 3D 橱窗角色、无眼镜跳跳兰迪、卡特曼与拉比轮盘',
+        sec1Title: '1. 玩家与名称',
+        sec1Sub: '默认为 1 位玩家，名称可留空（自动使用“玩家 1”等）。',
+        sec2Title: '2. 选择游戏',
+        startChipsText: '初始：',
+        savePlayersBtn: '✅ 保存玩家并重置',
+        settingsTitle: '⚙️ 设置',
+        langTitle: '🌐 选择语言 / 方言',
+        devTitle: '🛠️ 开发者选项 (Dev 模式)',
+        devRageLabel: '🛠️ Dev 模式：赢 1 局立即 100% 狂暴',
+        loadingDevBtn: '⏳ 打开加载 / Dev 界面',
+        doneBtn: '✅ 完成',
+        coinTitle: '抛硬币',
+        coinDesc: '选择正面或反面，向金币下注筹码。',
+        bjTitle: '二十一点（赌场版）',
+        bjDesc: '最多分牌至 4 手、加倍、投降与买保险。',
+        roulTitle: '拉比轮盘 (0–36)',
+        roulDesc: '0–36 全数字、分注与角注、筹码叠层计数器与 3D 拉比投球！',
+        pokerTitle: '德州扑克',
+        pokerDesc: '轮流传玩附防窥按钮、公共牌与摊牌比大小。'
+      },
+      ja: {
+        dir: 'ltr',
+        label: '日本語 (Japanisch)',
+        heroTitle: '✨ ベガス・パーティーカジノ ✨',
+        heroSub: '360°回転3Dショーケースキャラ、メガネなしランディ、カートマン＆ラビルーレット',
+        sec1Title: '1. プレイヤーと名前',
+        sec1Sub: '初期値は1人。名前欄は空欄でもOK（「プレイヤー1」など）。',
+        sec2Title: '2. ゲームを選択',
+        startChipsText: '開始：',
+        savePlayersBtn: '✅ プレイヤー保存＆リセット',
+        settingsTitle: '⚙️ 設定',
+        langTitle: '🌐 言語 / 方言を選択',
+        devTitle: '🛠️ 開発者オプション（Devモード）',
+        devRageLabel: '🛠️ Devモード：1勝で即レイジ100%',
+        loadingDevBtn: '⏳ ロード / Dev画面を開く',
+        doneBtn: '✅ 完了',
+        coinTitle: 'コイントス',
+        coinDesc: '表か裏を選んでゴールドコインにチップを賭けます。',
+        bjTitle: 'ブラックジャック（カジノ版）',
+        bjDesc: '最大4ハンドまでスプリット、ダブルダウン、サレンダー、インシュアランス。',
+        roulTitle: 'ラビルーレット（0–36）',
+        roulDesc: '0〜36の数字・スプリット・コーナー、チップスタック表示＆3Dラビがボール投入！',
+        pokerTitle: 'テキサスホールデム・ポーカー',
+        pokerDesc: '非表示ボタン付きパス＆プレイ、コミュニティカード、ショーダウン。'
+      },
+      sq: {
+        dir: 'ltr',
+        label: 'Shqip (Albanisch)',
+        heroTitle: '✨ KAZINO PARTY VEGAS ✨',
+        heroSub: 'Personazhe 3D 360°, Randy pa syze, Cartman & Ruletë me Rabin',
+        sec1Title: '1. Lojtarët & Emrat',
+        sec1Sub: 'Parazgjedhur 1 lojtar. Emrat mund të mbeten bosh („Lojtari 1“ etj.).',
+        sec2Title: '2. Zgjidh Lojën',
+        startChipsText: 'Fillimi:',
+        savePlayersBtn: '✅ Ruaj lojtarët & Rivendos',
+        settingsTitle: '⚙️ Cilësimet',
+        langTitle: '🌐 Zgjidh gjuhën / dialektin',
+        devTitle: '🛠️ Opsionet e Zhvilluesit (Dev)',
+        devRageLabel: '🛠️ Dev-Mode: 100% Rage menjëherë pas 1 fitoreje',
+        loadingDevBtn: '⏳ Hap ekranin Loading / Dev',
+        doneBtn: '✅ Përfundo',
+        coinTitle: 'Hedhja e Monedhës',
+        coinDesc: 'Zgjidh stemë ose cifël dhe vë bast me çipa kundër monedhës së artë.',
+        bjTitle: 'Blackjack (Edicioni Kazino)',
+        bjDesc: 'Ndarje deri në 4 duar, Double Down, Surrender & Insurance kundër Asit.',
+        roulTitle: 'Ruleta e Rabit (0–36)',
+        roulDesc: 'Numrat 0–36, ndarje & qoshe, pirgje çipash me numërues & Rabi 3D hedh topin!',
+        pokerTitle: "Poker Texas Hold'em",
+        pokerDesc: 'Lojë me radhë me buton fshehjeje, letra të përbashkëta & Showdown.'
+      },
+      hu: {
+        dir: 'ltr',
+        label: 'Magyar (Ungarisch)',
+        heroTitle: '✨ VEGAS PARTY KASZINÓ ✨',
+        heroSub: '360°-ban forgatható 3D vitrinkarakterek, szemüveg nélküli Randy, Cartman és Rabbi Rulett',
+        sec1Title: '1. Játékosok és nevek',
+        sec1Sub: 'Alapértelmezés: 1 játékos. A névmezők üresen maradhatnak („1. játékos” stb.).',
+        sec2Title: '2. Válassz játékot',
+        startChipsText: 'Kezdés:',
+        savePlayersBtn: '✅ Játékosok mentése és alaphelyzet',
+        settingsTitle: '⚙️ Beállítások',
+        langTitle: '🌐 Nyelv / nyelvjárás kiválasztása',
+        devTitle: '🛠️ Fejlesztői beállítások (Dev mód)',
+        devRageLabel: '🛠️ Dev mód: 100% Rage 1 győzelem után azonnal',
+        loadingDevBtn: '⏳ Töltő / Dev képernyő megnyitása',
+        doneBtn: '✅ Kész',
+        coinTitle: 'Pénzfeldobás',
+        coinDesc: 'Válassz fejet vagy írást, és tegyél zsetont az aranyérmére.',
+        bjTitle: 'Blackjack (Kaszinó kiadás)',
+        bjDesc: 'Split akár 4 kézig, Double Down, Surrender és Insurance ász ellen.',
+        roulTitle: 'Rabbi Rulett (0–36)',
+        roulDesc: '0–36 számok, osztott és saroktétek, zsetonkötegek számlálóval és 3D Rabbi dobja a golyót!',
+        pokerTitle: "Texas Hold'em Póker",
+        pokerDesc: 'Egymás utáni játék takarógombbal, közös lapokkal és Showdownnal.'
+      },
+      bar: {
+        dir: 'ltr',
+        label: 'Boarisch (Bayrischer Dialekt)',
+        heroTitle: '✨ VEGAS PARTY CASINO ✨',
+        heroSub: '360°-Vitrinen-Charakter, da Randy ohne Brille beim Hoppeln, da Cartman & s Rabbi-Roulette',
+        sec1Title: '1. Leit & Nama',
+        sec1Sub: 'Standard is 1 Spieler. Nama koast aa laar lossn („Spieler 1“ usw.).',
+        sec2Title: '2. Spui aussuacha',
+        startChipsText: 'Start:',
+        savePlayersBtn: '✅ Leit speichan & Reset',
+        settingsTitle: '⚙️ Einstellunga',
+        langTitle: '🌐 Sproch / Dialekt aussuacha',
+        devTitle: '🛠️ Entwickla-Optiona (Dev-Modus)',
+        devRageLabel: '🛠️ Dev-Modus: 100% Rage glei noch oam Sieg',
+        loadingDevBtn: '⏳ Loading / Dev-Bereich aufmachan',
+        doneBtn: '✅ Basst so',
+        coinTitle: 'Münzwurf',
+        coinDesc: 'Kopf oda Zoi aussuacha und Chips gega d Goldmünzn setzn.',
+        bjTitle: 'Blackjack (Casino-Edition)',
+        bjDesc: 'Split bis 4 Händ, Double Down, Surrender & Insurance gega s Ass.',
+        roulTitle: 'Rabbi Roulette (0–36)',
+        roulDesc: 'Olle Zoin 0–36, Kanten & Eckn, Chip-Stapel mid Zähler & da 3D-Rabbi wirft d Kuagl!',
+        pokerTitle: "Texas Hold'em Poker",
+        pokerDesc: 'Oans nochm andan mid Sichtschutz-Knopf, Gemeinschaftskartn & Showdown.'
+      }
+    };
+
+    let currentLang = 'de';
+
+    function openSettingsModal() {
+      const m = document.getElementById('settingsModal');
+      if (m) m.style.display = 'flex';
+    }
+
+    function closeSettingsModal() {
+      const m = document.getElementById('settingsModal');
+      if (m) m.style.display = 'none';
+    }
+
+    function applyAppLanguage(langCode) {
+      currentLang = I18N_PACKS[langCode] ? langCode : 'de';
+      const pack = I18N_PACKS[currentLang];
+      const sel = document.getElementById('languageSelect');
+      if (sel) sel.value = currentLang;
+
+      const shell = document.getElementById('appShell');
+      if (shell) shell.setAttribute('dir', pack.dir);
+
+      const lobbyScreen = document.getElementById('screen-lobby');
+      if (lobbyScreen) {
+        const h2 = lobbyScreen.querySelector('.hero-banner h2');
+        const hp = lobbyScreen.querySelector('.hero-banner p');
+        if (h2) h2.textContent = pack.heroTitle;
+        if (hp) hp.textContent = pack.heroSub;
+
+        const cards = lobbyScreen.querySelectorAll('.panel-card');
+        if (cards[0]) {
+          const titles = cards[0].querySelectorAll('.section-title');
+          const subs = cards[0].querySelectorAll('.section-sub');
+          if (titles[0]) titles[0].textContent = pack.sec1Title;
+          if (subs[0]) subs[0].textContent = pack.sec1Sub;
+
+          const saveBtn = cards[0].querySelector('.btn-gold');
+          if (saveBtn) saveBtn.textContent = pack.savePlayersBtn;
+
+          const startSpan = cards[0].querySelector('span[style*="color:var(--text-muted)"]');
+          if (startSpan) {
+            startSpan.innerHTML = `${pack.startChipsText} <strong style="color:var(--gold);">1.000 $</strong>`;
+          }
+        }
+
+        const sec2 = lobbyScreen.querySelector('div.section-title[style*="margin-bottom:8px"]');
+        if (sec2) sec2.textContent = pack.sec2Title;
+
+        const gameCards = lobbyScreen.querySelectorAll('.game-card');
+        const gMeta = [
+          [pack.coinTitle, pack.coinDesc],
+          [pack.bjTitle, pack.bjDesc],
+          [pack.roulTitle, pack.roulDesc],
+          [pack.pokerTitle, pack.pokerDesc]
+        ];
+        gameCards.forEach((gc, idx) => {
+          if (!gMeta[idx]) return;
+          const h3 = gc.querySelector('h3');
+          const p = gc.querySelector('p');
+          if (h3) h3.textContent = gMeta[idx][0];
+          if (p) p.textContent = gMeta[idx][1];
+        });
+      }
+
+      const ind = document.getElementById('activeLangIndicator');
+      if (ind) ind.innerHTML = `🌐 <strong style="color:var(--neon-cyan);">${pack.label}</strong>`;
+      const mTitle = document.getElementById('settingsModalTitle');
+      if (mTitle) mTitle.textContent = pack.settingsTitle;
+      const lTitle = document.getElementById('langSectionTitle');
+      if (lTitle) lTitle.textContent = pack.langTitle;
+      const dTitle = document.getElementById('devSectionTitle');
+      if (dTitle) dTitle.textContent = pack.devTitle;
+      const dLabel = document.getElementById('devInstantRageLabel');
+      if (dLabel) dLabel.textContent = pack.devRageLabel;
+      const lBtn = document.getElementById('openLoadingDevBtn');
+      if (lBtn) lBtn.textContent = pack.loadingDevBtn;
+      const cBtn = document.getElementById('closeSettingsBtn');
+      if (cBtn) cBtn.textContent = pack.doneBtn;
+    }
+
+    applyAppLanguage('de');
     setPlayerCount(1);
     syncPlayersFromInputs(true);
   </script>
